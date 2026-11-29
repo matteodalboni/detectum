@@ -48,7 +48,7 @@ int main(void)
   matrixf_init(&x, n, 2, data, 0);
   for (j = 0; j < b.cols; j++)
     for (i = 0; i < b.rows; i++)
-      at(&b, i, j) = (float)j + 1;
+      matrixf_at(&b, i, j) = (float)j + 1;
 
   printf("A = [\n"); matrixf_print(&A, "%9.4f "); printf("];\n");
   printf("b = [\n"); matrixf_print(&b, "%9.4f "); printf("];\n");

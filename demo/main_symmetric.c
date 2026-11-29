@@ -2,6 +2,8 @@
 #include "detectum_alloc.h"
 #include "detectum.h"
 
+#define at(A, i, j) matrixf_at(A, i, j)
+
 #define N (7)
 #define SEED (2002)
 //#define POSITIVE_DEFINITE

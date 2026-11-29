@@ -100,7 +100,7 @@ int main(void)
   matrixf_init(&A, m, n, A_data, 1);
   matrixf_multiply(&A, &A, &Q, rho, 1.0f, 1, 0);
   for (j = 0; j < n; j++) {
-    at(&Q, j, j) += sigma;
+    matrixf_at(&Q, j, j) += sigma;
   }
   matrixf_decomp_qr(&Q, 0, 0, 0);
   // Loop

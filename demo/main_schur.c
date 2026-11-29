@@ -2,6 +2,8 @@
 #include "detectum.h"
 #include <math.h>
 
+#define at(A, i, j) matrixf_at(A, i, j)
+
 // This function extracts the eigenvalues from the quasitriangular Schur 
 // matrix T. The real and imaginary parts are stored in lambda_re and lambda_im, 
 // respectively.

@@ -45,6 +45,8 @@
 #define MATRIXF_LOG_NTERMS (5)
 #endif
 
+#define at(A, i, j) matrixf_at(A, i, j)
+
 float epsf(float x)
 {
   return powf(2.0f, floorf(log2f(fabsf(x))) - 23.0f);

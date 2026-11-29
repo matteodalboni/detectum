@@ -12,7 +12,7 @@ static inline void matrixf_print(Matrixf* A, const char* format)
 
   for (i = 0; i < A->rows; i++) {
     for (j = 0; j < A->cols; j++) {
-      printf(format, at(A, i, j));
+      printf(format, matrixf_at(A, i, j));
     }
     printf("\n");
   }

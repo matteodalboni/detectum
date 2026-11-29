@@ -16,6 +16,8 @@
 #include "detectum.h"
 #include <math.h>
 
+#define at(A, i, j) matrixf_at(A, i, j)
+
 #define m 5 // number of constraints
 #define n 4 // number of variables
 #define mi 3 // number of inequality constraints

@@ -4,6 +4,8 @@
 #include <float.h>
 #include <math.h>
 
+#define at(A, i, j) matrixf_at(A, i, j)
+
 // This function computes the right eigenvector v of a square matrix A corresponding
 // to the eigenvalue eigval_re+eigval_im*i using the inverse iteration method. 
 // Typically, if A is not defective, 2-3 iterations produce a good approximation. 

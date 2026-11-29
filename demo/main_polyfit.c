@@ -24,7 +24,7 @@ static int polyfit(float* x, float* y, int pts, int deg, float* work)
 
   for (j = 0; j < n; j++)
     for (i = 0; i < m; i++)
-      at(&A, i, j) = powf(x[i], (float)(n - 1 - j));
+      matrixf_at(&A, i, j) = powf(x[i], (float)(n - 1 - j));
 
   return matrixf_solve_qr(&A, &b, &p);
 }

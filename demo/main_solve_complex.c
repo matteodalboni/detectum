@@ -1,6 +1,8 @@
 #include "detectum_print.h"
 #include "detectum.h"
 
+#define at(A, i, j) matrixf_at(A, i, j)
+
 static void print_complex(float* Real, float* Imag, size_t rows, size_t cols, char* format) {
 
   size_t i, j;

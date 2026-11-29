@@ -1,6 +1,8 @@
 #include "detectum_print.h"
 #include "detectum.h"
 
+#define at(A, i, j) matrixf_at(A, i, j)
+
 #define n 4
 
 int main(void)

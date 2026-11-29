@@ -1,6 +1,8 @@
 #include "detectum_print.h"
 #include "detectum.h"
 
+#define at(A, i, j) matrixf_at(A, i, j)
+
 int matrixf_decomp_ldl(Matrixf* A)
 {
   const size_t n = A->rows;

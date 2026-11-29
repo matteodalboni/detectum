@@ -45,7 +45,7 @@ int main(void)
   matrixf_init(&B, n, p, B_data, 1);
   for (j = 1; j < n; j++) {
     for (i = 0; i < j - ubw; i++) {
-      at(&A, i, j) = 0;
+      matrixf_at(&A, i, j) = 0;
     }
   }
 #endif

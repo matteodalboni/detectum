@@ -3,6 +3,8 @@
 #include "detectum.h"
 #include <math.h>
 
+#define at(A, i, j) matrixf_at(A, i, j)
+
 static void print_complex_eigenvectors(Matrixf* T, Matrixf* V)
 {
   size_t i, j;

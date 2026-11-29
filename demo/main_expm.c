@@ -3,6 +3,8 @@
 #include "detectum.h"
 #include <math.h>
 
+#define at(A, i, j) matrixf_at(A, i, j)
+
 #define MATRIX 2
 #define METHOD 1
 

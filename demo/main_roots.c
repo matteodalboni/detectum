@@ -2,6 +2,8 @@
 #include "detectum.h"
 #include <math.h>
 
+#define at(A, i, j) matrixf_at(A, i, j)
+
 #define deg 4 // degree of the polynomial
 
 int main(void)

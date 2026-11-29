@@ -29,7 +29,7 @@ int main(void)
   matrixf_init(&A, m, n, A_data, 1);
   for (j = 0; j < B.cols; j++)
     for (i = 0; i < B.rows; i++)
-      at(&B, i, j) = j + 1.0f;
+      matrixf_at(&B, i, j) = j + 1.0f;
   printf("\nA = \n"); matrixf_print(&A, "%11.7f ");
   printf("\nB = \n"); matrixf_print(&B, "%11.4f ");
   matrixf_solve_qrp(&A, &B, &X, -1, work);

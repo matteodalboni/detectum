@@ -4,6 +4,8 @@
 #include "detectum.h"
 #include <math.h>
 
+#define at(A, i, j) matrixf_at(A, i, j)
+
 static void print_complex_eigenvec_matrix(Matrixf* T, Matrixf* V,
   const char* format_real, const char* format_cplx)
 {

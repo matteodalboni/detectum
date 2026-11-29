@@ -2,6 +2,8 @@
 #include "detectum_alloc.h"
 #include "detectum.h"
 
+#define at(A, i, j) matrixf_at(A, i, j)
+
 static void unpack_bidiag(Matrixf* A, Matrixf* U, Matrixf* V)
 {
   size_t i, j;

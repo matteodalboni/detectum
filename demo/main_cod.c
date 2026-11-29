@@ -2,6 +2,8 @@
 #include "detectum_alloc.h"
 #include "detectum.h"
 
+#define at(A, i, j) matrixf_at(A, i, j)
+
 #define ONE_STEP
 #define m 10
 #define n 5

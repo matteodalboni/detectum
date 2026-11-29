@@ -29,7 +29,7 @@ int main(void)
     return 1;
   }
   for (j = 0; j < n; j++)
-    for (i = j + 1; i < n; i++) at(&A, i, j) = 0;
+    for (i = j + 1; i < n; i++) matrixf_at(&A, i, j) = 0;
   printf("\nR = \n"); matrixf_print(&A, "%9.4f ");
   printf("\nX = \n"); matrixf_print(&B, "%9.4f ");
   matrixf_multiply(&A, &A, &C, 1, 0, 1, 0);

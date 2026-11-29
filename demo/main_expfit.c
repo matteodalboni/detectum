@@ -18,8 +18,8 @@ int main(void)
 
   for (i = 0; i < M; i++)
   {
-    at(&E, i, 0) = 1;
-    at(&E, i, 1) = expf(-t[i]);
+    matrixf_at(&E, i, 0) = 1;
+    matrixf_at(&E, i, 1) = expf(-t[i]);
   }
     
   matrixf_solve_qr(&E, &Y, &X);

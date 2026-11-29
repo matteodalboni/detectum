@@ -26,7 +26,7 @@ int main(void)
   matrixf_init(&P, 4, 4, P_data, 1);
   for (j = 0; j < 4; j++) {
     i = 0;
-    while (at(&P, i, j) == 0) {
+    while (matrixf_at(&P, i, j) == 0) {
       i++;
     }
     p_data[j] = (float)i;

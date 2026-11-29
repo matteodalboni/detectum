@@ -18,7 +18,7 @@ float A##_data[(rows) * (cols)] = { 0 }; \
 Matrixf A = { rows, cols, A##_data }
 
 // This macro accesses the element A(i, j).
-#define at(A, i, j) ((A)->data[(i) + (j) * (A)->rows])
+#define matrixf_at(A, i, j) ((A)->data[(i) + (j) * (A)->rows])
 
 // This function returns the positive distance from abs(x) to the next 
 // larger floating-point number.
