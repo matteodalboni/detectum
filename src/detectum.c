@@ -183,26 +183,26 @@ int matrixf_permute(Matrixf* A, Matrixf* perm, int reverse, int transP)
     perm->rows = perm->cols;
     perm->cols = q;
   }
-  if ((A->rows != perm->rows || perm->cols != 1) &&
-    (A->cols != perm->cols || perm->rows != 1)) {
+  if ((A->rows != perm->rows || perm->cols != 1)
+    && (A->cols != perm->cols || perm->rows != 1)) {
     return -1;
   }
   if ((reverse && !transP) || (!reverse && transP)) {
     if (length > 1) {
       for (k = 0; k < length; k++) {
         if (x[k] >= 0) {
-          i = (size_t)x[k];
           j = k;
+          i = (size_t)x[j];
           do {
-            q = (size_t)x[i];
-            x[i] = -(float)(j + 1);
+            q = j + 1;
             j = i;
-            i = q;
+            i = (size_t)x[j];
+            x[j] = -(float)q;
           } while (j != k);
         }
       }
       for (k = 0; k < length; k++) {
-        x[k] = -x[k] - 1;
+        x[k] = -x[k] - 1.0f;
       }
     }
   }
@@ -407,8 +407,7 @@ int matrixf_decomp_lu(Matrixf* A, Matrixf* perm, Matrixf* B)
     return -1;
   }
   if (perm) {
-    if (perm->rows != n ||
-      perm->cols != 1) {
+    if (perm->rows != n || perm->cols != 1) {
       return -1;
     }
     for (j = 0; j < n; j++) {
@@ -540,8 +539,8 @@ int matrixf_decomp_qr(Matrixf* A, Matrixf* Q, Matrixf* perm, Matrixf* B)
   Matrixf A_econ = { n, n, A->data };
 
   if (Q) {
-    if (Q->rows != m || (Q->cols != m && Q->cols != n) ||
-      (Q->cols == n && m < n)) {
+    if (Q->rows != m || (Q->cols != m && Q->cols != n)
+      || (Q->cols == n && m < n)) {
       return -1;
     }
   }
@@ -662,8 +661,8 @@ int matrixf_decomp_bidiag(Matrixf* A, Matrixf* U, Matrixf* V)
     matrixf_transpose(A);
     return f;
   }
-  if ((U && (U->rows != m || (U->cols != m && U->cols != n))) ||
-    (V && (V->rows != n || (V->cols != n)))) {
+  if ((U && (U->rows != m || (U->cols != m && U->cols != n)))
+    || (V && (V->rows != n || (V->cols != n)))) {
     return -1;
   }
   for (k = 0; k < kend; k++) {
@@ -1367,7 +1366,8 @@ int matrixf_decomp_schur(Matrixf* A, Matrixf* U)
   return iter == max_iter ? -2 : iter;
 }
 
-static inline float solve_eigvec(Matrixf* A, Matrixf* b, float eigval_re, float eigval_im)
+static inline float solve_eigvec(Matrixf* A, Matrixf* b,
+  float eigval_re, float eigval_im)
 {
   size_t i, j;
   const size_t n = A->rows;
@@ -2051,8 +2051,8 @@ int matrixf_solve_bvls(Matrixf* C, Matrixf* d, Matrixf* x,
   Matrixf z = { n, 1, df_data };
   Matrixf w = { n, 1, w_data };
 
-  if (d->rows != m || d->cols != 1 ||
-    x->rows != n || x->cols != 1) {
+  if (d->rows != m || d->cols != 1
+    || x->rows != n || x->cols != 1) {
     return -1;
   }
   if (tol < 0) {

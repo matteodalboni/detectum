@@ -6,8 +6,8 @@
 // Matrix of single-precision floating-point values.
 // The elements are stored contiguously in column-major order.
 typedef struct {
-  size_t rows; // number of rows (must be < 2^24 = 16777216)
-  size_t cols; // number of columns (must be < 2^24 = 16777216)
+  size_t rows; // number of rows (must be <= 2^24 = 16777216)
+  size_t cols; // number of columns (must be <= 2^24 = 16777216)
   float* data; // pointer to the elements
 } Matrixf;
 
