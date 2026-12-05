@@ -27,8 +27,8 @@ int main(void)
   float lb[m], ub[m], nrm;
   float work[WORKLEN(n + 1, m)];
   int i;
-  Matrixf(d, n + 1, 1);
-  Matrixf(y, m, 1);
+  Matrixf d = matrixf(n + 1, 1);
+  Matrixf y = matrixf(m, 1);
   Matrixf C;
 
   matrixf_init(&C, m, n + 1, C_data, 1);

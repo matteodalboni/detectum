@@ -8,7 +8,7 @@ int main(void)
   size_t i;
   float A_data_copy[9] = { 0 };
   float work[30];
-  Matrixf(A, 3, 3);
+  Matrixf A = matrixf(3, 3);
   at(&A, 0, 0) = 1;
   at(&A, 0, 1) = 1;
   at(&A, 1, 2) = 2;

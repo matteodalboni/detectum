@@ -1,8 +1,15 @@
 #include "detectum_print.h"
-#include "detectum_alloc.h"
 #include "detectum.h"
+#include <stdlib.h
 
 #define at(A, i, j) matrixf_at(A, i, j)
+
+static inline Matrixf matrixf_new(size_t rows, size_t cols)
+{
+  Matrixf A = { rows, cols, calloc(rows * cols, sizeof(float)) };
+
+  return A;
+}
 
 #define ONE_STEP
 #define m 10
@@ -26,10 +33,10 @@ int main(void)
   int rank;
   size_t i = 0, j = 0;
   Matrixf A;
-  Matrixf P = matrixf(1, n);
-  Matrixf U = matrixf(m, m);
-  Matrixf V = matrixf(n, n);
-  Matrixf UT = matrixf(m, n);
+  Matrixf P = matrixf_new(1, n);
+  Matrixf U = matrixf_new(m, m);
+  Matrixf V = matrixf_new(n, n);
+  Matrixf UT = matrixf_new(m, n);
 
   // Initialization
   matrixf_init(&A, m, n, A_data, 1);

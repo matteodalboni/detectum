@@ -13,9 +13,9 @@ int main(void)
     10, 12, 19, 21,
     11, 18, 25,  2
   };
-  Matrixf(U, m, n);
-  Matrixf(V, n, n);
-  Matrixf(US, m, n);
+  Matrixf U = matrixf(m, n);
+  Matrixf V = matrixf(n, n);
+  Matrixf US = matrixf(m, n);
 #else
 #define m 4
 #define n 5
@@ -25,11 +25,11 @@ int main(void)
      4,  6, 13, 20, 22,
     10, 12, 19, 21,  3
   };
-  Matrixf(U, m, m);
-  Matrixf(V, n, m);
-  Matrixf(US, m, m);
+  Matrixf U = matrixf(m, m);
+  Matrixf V = matrixf(n, m);
+  Matrixf US = matrixf(m, m);
 #endif
-  Matrixf(USVt, m, n);
+  Matrixf USVt = matrixf(m, n);
   Matrixf A;
   int i;
   float A_data_copy[m * n] = { 0 };

@@ -15,9 +15,9 @@ int main(void)
   };
   float work[n];
   size_t i;
-  Matrixf(U, m, n);
-  Matrixf(V, n, n);
-  Matrixf(A_copy, m, n);
+  Matrixf U = matrixf(m, n);
+  Matrixf V = matrixf(n, n);
+  Matrixf A_copy = matrixf(m, n);
   Matrixf A;
 
   matrixf_init(&A, m, n, A_data, 1);

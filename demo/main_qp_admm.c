@@ -90,9 +90,9 @@ int main(void)
   int i, j;
   float g, h;
   Matrixf Q, c, A;
-  Matrixf(x, n, 1);
-  Matrixf(s, m, 1);
-  Matrixf(v, m, 1);
+  Matrixf x = matrixf(n, 1);
+  Matrixf s = matrixf(m, 1);
+  Matrixf v = matrixf(m, 1);
 
   // Initialize
   matrixf_init(&Q, n, n, Q_data, 0);

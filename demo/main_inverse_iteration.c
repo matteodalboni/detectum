@@ -1,6 +1,6 @@
 #include "detectum_print.h"
-#include "detectum_alloc.h"
 #include "detectum.h"
+#include <stdlib.h>
 #include <float.h>
 #include <math.h>
 
@@ -137,8 +137,8 @@ int main(void)
   float eigval_re = 0, eigval_im = 0;
   float work[4 * n * n + 2 * n] = { 0 };
   Matrixf A;
-  Matrixf(T, n, n);
-  Matrixf(v, n, 2);
+  Matrixf T = matrixf(n, n);
+  Matrixf v = matrixf(n, 2);
 
   matrixf_init(&A, n, n, A_data, 1);
   for (i = 0; i < n * n; i++) T.data[i] = A_data[i];

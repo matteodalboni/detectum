@@ -1,9 +1,16 @@
 #include "detectum_print.h"
-#include "detectum_alloc.h"
 #include "detectum.h"
+#include <stdlib.h>
 #include <math.h>
 
 #define at(A, i, j) matrixf_at(A, i, j)
+
+static inline Matrixf matrixf_new(size_t rows, size_t cols)
+{
+  Matrixf A = { rows, cols, calloc(rows * cols, sizeof(float)) };
+
+  return A;
+}
 
 #define MATRIX 2
 #define METHOD 1
@@ -44,8 +51,8 @@ int main(void)
   matrixf_exp(&A, work);
 #else // general method based on diagonalization with perturbation
   size_t i, j;
-  Matrixf U = matrixf(N, N);
-  Matrixf V = matrixf(N, N);
+  Matrixf U = matrixf_new(N, N);
+  Matrixf V = matrixf_new(N, N);
   float work[4 * N * N] = { 0 };
   float normA = normf(A_data, N * N, 1);
   float scale = 100 * N * epsf(normA);

@@ -16,7 +16,7 @@ int main(void)
   };
   float b_data[] = { 1, 1, 1, 1, 1 };
   Matrixf A, b;
-  Matrixf(x, 3, 1);
+  Matrixf x = matrixf(3, 1);
 
   matrixf_init(&A, 5, 3, A_data, 1);
   matrixf_init(&b, 5, 1, b_data, 1);

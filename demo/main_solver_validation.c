@@ -47,9 +47,16 @@ static inline double tock(struct timespec* t0) {
   return ((tf.tv_sec - t0->tv_sec) + ((tf.tv_nsec - t0->tv_nsec) * 1e-9));
 }
 #endif
-#include "detectum_alloc.h"
 #include "detectum.h"
+#include <stdlib.h>
 #include <stdio.h>
+
+static inline Matrixf matrixf_new(size_t rows, size_t cols)
+{
+  Matrixf A = { rows, cols, calloc(rows * cols, sizeof(float)) };
+
+  return A;
+}
 
 #define M 200
 #define N 180
@@ -60,7 +67,7 @@ int main(void)
   FILE* A_file = fopen("../A.bin", "rb");
   FILE* b_file = fopen("../b.bin", "rb");
   FILE* x_file = fopen("../x.bin", "wb");
-  Matrixf A = matrixf(M, N), B = matrixf(M, P);
+  Matrixf A = matrixf_new(M, N), B = matrixf_new(M, P);
   Matrixf X = { N, P, B.data };
 #ifdef TICKTOCK
   struct timespec t0;

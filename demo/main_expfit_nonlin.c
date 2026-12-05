@@ -14,10 +14,10 @@
 int main(void)
 {
   float c, d, p, q, dx;
-  Matrixf(x, m, 1);
-  Matrixf(y, m, 1);
-  Matrixf(A, m, 4);
-  Matrixf(b, m, 1);
+  Matrixf x = matrixf(m, 1);
+  Matrixf y = matrixf(m, 1);
+  Matrixf A = matrixf(m, 4);
+  Matrixf b = matrixf(m, 1);
   Matrixf coeff;
   size_t i;
 

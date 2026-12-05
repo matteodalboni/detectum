@@ -1,6 +1,6 @@
 #include "detectum_print.h"
-#include "detectum_alloc.h"
 #include "detectum.h"
+#include <stdlib.h>
 
 #define at(A, i, j) matrixf_at(A, i, j)
 
@@ -10,7 +10,7 @@
 
 static void make_positive_definite(Matrixf* A)
 {
-  Matrixf(B, N, N);
+  Matrixf B = matrixf(N, N);
 
   for (int i = 0; i < N * N; i++) {
     B.data[i] = A->data[i];
@@ -22,8 +22,8 @@ int main(void)
 {
   int i, j, positive_definite;
   float work[N], copy[N * N];
-  Matrixf(A, N, N);
-  Matrixf(T, N, N);
+  Matrixf A = matrixf(N, N);
+  Matrixf T = matrixf(N, N);
   Matrixf perm = { N, 1, A.data };
   Matrixf Lred = { N, N - 1, A.data + N };
 

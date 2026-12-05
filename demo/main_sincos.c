@@ -16,10 +16,10 @@ int main(void)
   float work[3 * (2 * n) * (2 * n) + 2 * n];
   int i, j;
   Matrixf A;
-  Matrixf(Z, 2 * n, 2 * n);
-  Matrixf(S, n, n);
-  Matrixf(C, n, n);
-  Matrixf(I, n, n);
+  Matrixf Z = matrixf(2 * n, 2 * n);
+  Matrixf S = matrixf(n, n);
+  Matrixf C = matrixf(n, n);
+  Matrixf I = matrixf(n, n);
 
   matrixf_init(&A, n, n, A_data, 1);
   printf("A =\n"); matrixf_print(&A, "%9.4f");

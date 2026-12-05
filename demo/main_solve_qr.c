@@ -22,8 +22,8 @@ int main(void)
   Matrixf B = { m, 2, data };
   Matrixf X = { n, 2, data };
 #else
-  Matrixf(B, m, 2);
-  Matrixf(X, n, 2);
+  Matrixf B = matrixf(m, 2);
+  Matrixf X = matrixf(n, 2);
 #endif
 
   matrixf_init(&A, m, n, A_data, 1);

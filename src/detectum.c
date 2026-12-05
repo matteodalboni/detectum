@@ -187,23 +187,22 @@ int matrixf_permute(Matrixf* A, Matrixf* perm, int reverse, int transP)
     && (A->cols != perm->cols || perm->rows != 1)) {
     return -1;
   }
-  if ((reverse && !transP) || (!reverse && transP)) {
-    if (length > 1) {
-      for (k = 0; k < length; k++) {
-        if (x[k] >= 0) {
-          j = k;
+  if ((reverse && !transP)
+    || (!reverse && transP)) {
+    for (k = 0; k < length; k++) {
+      if (x[k] >= 0) {
+        j = k;
+        i = (size_t)x[j];
+        do {
+          q = j + 1;
+          j = i;
           i = (size_t)x[j];
-          do {
-            q = j + 1;
-            j = i;
-            i = (size_t)x[j];
-            x[j] = -(float)q;
-          } while (j != k);
-        }
+          x[j] = -(float)q;
+        } while (j != k);
       }
-      for (k = 0; k < length; k++) {
-        x[k] = -x[k] - 1.0f;
-      }
+    }
+    for (k = 0; k < length; k++) {
+      x[k] = -x[k] - 1.0f;
     }
   }
   if (perm->cols == 1) {

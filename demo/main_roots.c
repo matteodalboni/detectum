@@ -13,7 +13,7 @@ int main(void)
   float coeffs[deg + 1] = { 1, 0, 0, 0, -1 };
 
   // Compute roots
-  Matrixf(A, deg, deg);
+  Matrixf A = matrixf(deg, deg);
   at(&A, 0, 0) = -coeffs[1] / coeffs[0];
   for (i = 0; i < deg - 1; i++) {
     at(&A, 0, i + 1) = -coeffs[i + 2] / coeffs[0];
