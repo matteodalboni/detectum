@@ -1,5 +1,5 @@
-#include "detectum_print.h"
 #include "detectum.h"
+#include <stdio.h>
 
 #define n 7
 #define p 2

@@ -1,5 +1,5 @@
-#include "detectum_print.h"
 #include "detectum.h"
+#include <stdio.h>
 
 // This function raises the n-by-n matrix A to the p-th positive integer power.
 // The algorithm is based on the binary expansion of p to minimize the number of

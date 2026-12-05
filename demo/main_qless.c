@@ -2,8 +2,8 @@
 // explicitly forming the matrix Q (Q-less QR decomposition):
 // A'*A*x = A'*b --> R'*Q'*Q*R*x = A'*b --> R'*R*x = A'*b.
 
-#include "detectum_print.h"
 #include "detectum.h"
+#include <stdio.h>
 
 int main(void)
 {

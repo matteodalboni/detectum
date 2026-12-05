@@ -1,6 +1,6 @@
-#include "detectum_print.h"
 #include "detectum.h"
 #include <stdlib.h>
+#include <stdio.h>
 #include <float.h>
 #include <math.h>
 

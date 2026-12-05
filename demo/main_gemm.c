@@ -15,9 +15,10 @@ static inline double tock(struct timespec* t0) {
   return ((tf.tv_sec - t0->tv_sec) + ((tf.tv_nsec - t0->tv_nsec) * 1e-9));
 }
 #endif
-#include "detectum_print.h"
+
 #include "detectum.h"
 #include <stdlib.h>
+#include <stdio.h>
 
 static inline Matrixf matrixf_new(size_t rows, size_t cols)
 {

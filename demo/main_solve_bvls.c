@@ -1,6 +1,6 @@
-#include "detectum_print.h"
 #include "detectum.h"
 #include <stdlib.h>
+#include <stdio.h>
 #include <math.h>
 
 static inline Matrixf matrixf_new(size_t rows, size_t cols)

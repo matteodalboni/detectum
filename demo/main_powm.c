@@ -1,5 +1,5 @@
-#include "detectum_print.h"
 #include "detectum.h"
+#include <stdio.h>
 
 // A^p = exp(log(A^p)) = exp(p*log(A))
 static int powm(Matrixf* A, float p, float* work)

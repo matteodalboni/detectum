@@ -1,5 +1,5 @@
-#include "detectum_print.h"
 #include "detectum.h"
+#include <stdio.h>
 #include <math.h>
 
 #define at(A, i, j) matrixf_at(A, i, j)

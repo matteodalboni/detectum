@@ -1,4 +1,3 @@
-#include "detectum_print.h"
 #include "detectum.h"
 #include <stdio.h>
 

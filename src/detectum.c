@@ -1,4 +1,5 @@
 #include "detectum.h"
+#include <stdio.h>
 #include <float.h>
 #include <math.h>
 
@@ -169,6 +170,18 @@ void matrixf_init(Matrixf* A, size_t rows, size_t cols, float* data, int ordmem)
   else {
     A->rows = rows;
     A->cols = cols;
+  }
+}
+
+void matrixf_print(Matrixf* A, const char* format)
+{
+  size_t i, j;
+
+  for (i = 0; i < A->rows; i++) {
+    for (j = 0; j < A->cols; j++) {
+      printf(format, at(A, i, j));
+    }
+    printf("\n");
   }
 }
 

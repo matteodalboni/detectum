@@ -12,8 +12,8 @@
 // in IEEE Transactions on Automatic Control, vol. 63, no. 2, pp.
 // 525 - 531, Feb. 2018, doi : 10.1109/TAC.2017.2735938.
 
-#include "detectum_print.h"
 #include "detectum.h"
+#include <stdio.h>
 #include <math.h>
 
 #define at(A, i, j) matrixf_at(A, i, j)

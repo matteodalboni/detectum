@@ -50,6 +50,10 @@ float housef(float* x, size_t length, size_t stride);
 // can be raised to enable the conversion to column-major memory order.
 void matrixf_init(Matrixf* A, size_t rows, size_t cols, float* data, int ordmem);
 
+// This function prints the matrix A on the standard output using
+// the specified format.
+void matrixf_print(Matrixf* A, const char* format);
+
 // This function permutes the m-by-n matrix A according to the vector of 
 // permutation indices perm, which encodes the permutation matrix P: if perm is 
 // m-by-1, the rows of A are permuted, whereas, if perm is 1-by-n, the columns
