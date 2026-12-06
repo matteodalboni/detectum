@@ -12,9 +12,9 @@ typedef struct {
 } Matrixf;
 
 // This macro initializes a rows-by-cols matrix A, allocating its data 
-// memory on the stack. rows and cols must be known at compile time.
-#define matrixf(rows, cols) \
-{ (rows), (cols), (float[(rows) * (cols)]){ 0 } }
+// memory on the stack. The elements are set to zero. rows and cols 
+// must be known at compile time.
+#define matrixf(rows, cols) { rows, cols, (float[(rows) * (cols)]) { 0 } }
 
 // This macro accesses the element A(i, j).
 #define matrixf_at(A, i, j) ((A)->data[(i) + (j) * (A)->rows])
