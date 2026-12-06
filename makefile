@@ -8,7 +8,7 @@ TARGET_DIR ?= demo
 EXTRA_CFLAGS ?=
 
 CC = gcc
-CFLAGS = -Wall -Wextra -Wpedantic $(EXTRA_CFLAGS)
+CFLAGS = -std=c99 -Wall -Wextra -Wpedantic $(EXTRA_CFLAGS)
 LFLAGS = -lm
 
 SRC = src/detectum.c $(TARGET_DIR)/$(TARGET).c

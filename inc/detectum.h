@@ -52,6 +52,8 @@ void matrixf_init(Matrixf* A, size_t rows, size_t cols, float* data, int ordmem)
 
 // This function prints the matrix A on the standard output using
 // the specified format.
+// Related macros
+// - MATRIXF_PRINT_DISABLE: if defined, this macro disables printing.
 void matrixf_print(Matrixf* A, const char* format);
 
 // This function permutes the m-by-n matrix A according to the vector of 
@@ -220,7 +222,7 @@ int matrixf_decomp_cod(Matrixf* A, Matrixf* U, Matrixf* V, Matrixf* perm, float 
 // - if m = n, the economy-size decomposition is the same as the full one.
 // On size mismatch, the function returns -1. It returns -2 if the maximum number
 // of iterations is reached: results may be inaccurate. On success, it returns the
-// number of iterations performed. 
+// number of iterations taken. 
 // Related macros
 // - MATRIXF_DECOMP_SVD_MAX_ITER: maximum number of iterations. The default value 
 //   is 100*min(m,n).  
@@ -256,7 +258,7 @@ int matrixf_decomp_svd(Matrixf* A, Matrixf* U, Matrixf* V);
 // - if m = n, the economy-size decomposition is the same as the full one.
 // The function returns -1 on size mismatch. It returns -2 if the maximum 
 // number of iterations is reached: results may be inaccurate. On success, it
-// returns the number of iterations performed.
+// returns the number of iterations taken.
 // Related macros
 // - MATRIXF_DECOMP_SVD_JACOBI_MAX_ITER: maximum number of iterations. The
 //   default value is 10*min(m,n).
@@ -277,8 +279,7 @@ int matrixf_decomp_hess(Matrixf* A, Matrixf* P);
 // the eigenvalues of A. If U is a null pointer, the computation of the orthogonal 
 // matrix is omitted. The function returns -1 if the matrices are not square or on 
 // size mismatch. It returns -2 if the maximum number of iterations is reached: 
-// results may be inaccurate. On success, it returns the number of iterations 
-// performed.
+// results may be inaccurate. On success, it returns the number of iterations taken.
 // Related macros
 // - MATRIXF_DECOMP_SCHUR_SYMM_MAX_ITER: maximum number of iterations. The default
 //   value is 100*n, where n is the number of rows.
@@ -294,7 +295,7 @@ int matrixf_decomp_schur_symm(Matrixf* A, Matrixf* U);
 // If U is a null pointer, the computation of the orthogonal matrix is omitted. The 
 // function returns -1 if the matrices are not square or on size mismatch. It returns
 // -2 if the maximum number of iterations is reached: results may be inaccurate. On 
-// success, it returns the number of iterations performed.
+// success, it returns the number of iterations taken.
 // Related macros
 // - MATRIXF_DECOMP_SCHUR_MAX_ITER: maximum number of iterations. The default value 
 //   is 100*n, where n is the number of rows.
@@ -422,7 +423,7 @@ int matrixf_solve_bvls(Matrixf* C, Matrixf* d, Matrixf* x,
 // A. The array work is the additional workspace memory: its minimum length is 
 // min(m,n)*(min(m,n)+1). The function returns -2 if the maximum number of 
 // iterations is reached: results may be inaccurate. On success, it returns 
-// the number of iterations performed.
+// the number of iterations taken.
 int matrixf_pseudoinv(Matrixf* A, float tol, float* work);
 
 // This function computes the exponential of the square matrix A by scaling

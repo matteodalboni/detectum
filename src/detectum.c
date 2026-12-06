@@ -1,7 +1,9 @@
 #include "detectum.h"
-#include <stdio.h>
 #include <float.h>
 #include <math.h>
+#ifndef MATRIXF_PRINT_DISABLE
+#include <stdio.h>
+#endif
 
 #ifndef NORMF_TSML
 #define NORMF_TSML (1.0842022e-19f)
@@ -175,6 +177,7 @@ void matrixf_init(Matrixf* A, size_t rows, size_t cols, float* data, int ordmem)
 
 void matrixf_print(Matrixf* A, const char* format)
 {
+#ifndef MATRIXF_PRINT_DISABLE
   size_t i, j;
 
   for (i = 0; i < A->rows; i++) {
@@ -183,6 +186,10 @@ void matrixf_print(Matrixf* A, const char* format)
     }
     printf("\n");
   }
+#else
+  (void)A;
+  (void)format;
+#endif
 }
 
 int matrixf_permute(Matrixf* A, Matrixf* perm, int reverse, int transP)
