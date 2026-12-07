@@ -14,9 +14,18 @@ typedef struct {
 // This macro initializes a rows-by-cols matrix A, allocating its data 
 // memory on the stack. The elements are set to zero. rows and cols 
 // must be known at compile time.
-#define matrixf(rows, cols) { rows, cols, (float[(rows) * (cols)]) { 0 } }
+#define matrixf(rows, cols) \
+{ rows, cols, (float[(rows) * (cols)]) { 0 } }
 
-// This macro accesses the element A(i, j).
+// This macro initializes a rows-by-cols matrix A, dynamically allocating 
+// its data memory on the heap. The elements are set to zero. This macro 
+// requires stdlib.h to be included. The allocated memory must be freed 
+// by the user calling free().
+#define matrixf_dyn(rows, cols) \
+{ rows, cols, calloc((rows) * (cols), sizeof(float)) }
+
+// This macro accesses the element at row i and column j of matrix A.
+// Indices are zero-based.
 #define matrixf_at(A, i, j) ((A)->data[(i) + (j) * (A)->rows])
 
 // This function returns the positive distance from abs(x) to the next 

@@ -4,13 +4,6 @@
 
 #define at(A, i, j) matrixf_at(A, i, j)
 
-static inline Matrixf matrixf_new(size_t rows, size_t cols)
-{
-  Matrixf A = { rows, cols, calloc(rows * cols, sizeof(float)) };
-
-  return A;
-}
-
 static void unpack_bidiag(Matrixf* A, Matrixf* U, Matrixf* V)
 {
   size_t i, j;
@@ -66,8 +59,8 @@ int main(void)
   float A_data_copy[m * n] = { 0 };
   size_t i;
   Matrixf A, C;
-  Matrixf U = matrixf_new(m, m);
-  Matrixf V = matrixf_new(n, n);
+  Matrixf U = matrixf_dyn(m, m);
+  Matrixf V = matrixf_dyn(n, n);
 
   matrixf_init(&A, m, n, A_data, 1);
   for (i = 0; i < m * n; i++) A_data_copy[i] = A_data[i];
@@ -82,7 +75,7 @@ int main(void)
   printf("U = [\n"); matrixf_print(&U, "%9.4f "); printf("];\n\n");
   printf("V = [\n"); matrixf_print(&V, "%9.4f "); printf("];\n\n");
 
-  C = matrixf_new(U.rows, A.cols);
+  C = (Matrixf)matrixf_dyn(U.rows, A.cols);
   matrixf_multiply(&U, &A, &C, 1, 0, 0, 0);
   A.rows = m;
   A.cols = n;

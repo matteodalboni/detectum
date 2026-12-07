@@ -51,24 +51,17 @@ static inline double tock(struct timespec* t0) {
 #include <stdlib.h>
 #include <stdio.h>
 
-static inline Matrixf matrixf_new(size_t rows, size_t cols)
-{
-  Matrixf A = { rows, cols, calloc(rows * cols, sizeof(float)) };
-
-  return A;
-}
-
-#define M 200
-#define N 180
-#define P 40
+#define m 200
+#define n 180
+#define p 40
 
 int main(void)
 {
   FILE* A_file = fopen("../A.bin", "rb");
   FILE* b_file = fopen("../b.bin", "rb");
   FILE* x_file = fopen("../x.bin", "wb");
-  Matrixf A = matrixf_new(M, N), B = matrixf_new(M, P);
-  Matrixf X = { N, P, B.data };
+  Matrixf A = matrixf_dyn(m, n), B = matrixf_dyn(m, p);
+  Matrixf X = { n, p, B.data };
 #ifdef TICKTOCK
   struct timespec t0;
 #endif

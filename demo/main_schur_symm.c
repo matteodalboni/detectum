@@ -3,13 +3,6 @@
 #include <stdio.h>
 #include <math.h>
 
-static inline Matrixf matrixf_new(size_t rows, size_t cols)
-{
-  Matrixf A = { rows, cols, calloc(rows * cols, sizeof(float)) };
-
-  return A;
-}
-
 #define TEST 3
 
 float A_data[] = {
@@ -58,9 +51,9 @@ int main(void)
   const size_t n = (int)roundf(sqrtf(sizeof(A_data) / sizeof(A_data[0])));
   size_t i;
   Matrixf A = { n, n, A_data };
-  Matrixf A_copy = matrixf_new(n, n);
-  Matrixf U = matrixf_new(n, n);
-  Matrixf B = matrixf_new(n, n);
+  Matrixf A_copy = matrixf_dyn(n, n);
+  Matrixf U = matrixf_dyn(n, n);
+  Matrixf B = matrixf_dyn(n, n);
 
   for (i = 0; i < n * n; i++) A_copy.data[i] = A_data[i];
   printf("A = \n"); matrixf_print(&A, "%9.4g ");

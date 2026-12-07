@@ -3,13 +3,6 @@
 #include <stdio.h>
 #include <math.h>
 
-static inline Matrixf matrixf_new(size_t rows, size_t cols)
-{
-  Matrixf A = { rows, cols, calloc(rows * cols, sizeof(float)) };
-
-  return A;
-}
-
 #if 0
 
 #define m 100
@@ -24,9 +17,9 @@ int main(void)
   FILE* C_file = fopen("../C.bin", "rb");
   FILE* d_file = fopen("../d.bin", "rb");
   FILE* x_file = fopen("../x.bin", "wb");
-  Matrixf C = matrixf_new(m, n);
-  Matrixf d = matrixf_new(m, 1);
-  Matrixf x = matrixf_new(n, 1);
+  Matrixf C = matrixf_dyn(m, n);
+  Matrixf d = matrixf_dyn(m, 1);
+  Matrixf x = matrixf_dyn(n, 1);
 
   fread(C.data, sizeof(float), m * n, C_file); fclose(C_file);
   fread(d.data, sizeof(float), m * 1, d_file); fclose(d_file);

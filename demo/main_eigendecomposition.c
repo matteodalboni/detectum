@@ -7,13 +7,6 @@
 
 #define at(A, i, j) matrixf_at(A, i, j)
 
-static inline Matrixf matrixf_new(size_t rows, size_t cols)
-{
-  Matrixf A = { rows, cols, calloc(rows * cols, sizeof(float)) };
-
-  return A;
-}
-
 static void print_complex_eigenvec_matrix(Matrixf* T, Matrixf* V,
   const char* format_real, const char* format_cplx)
 {
@@ -104,7 +97,7 @@ int main(void)
   switch (test) {
   case 0:
     n = 10;
-    A = matrixf_new(n, n);
+    A = (Matrixf)matrixf_dyn(n, n);
     for (j = 0; j < n; j++) {
       for (i = 0; i < n; i++) {
         at(&A, i, j) = i == j ? -3.0f : 0.0f;
@@ -117,7 +110,7 @@ int main(void)
     break;
   case 1:
     n = 8;
-    A = matrixf_new(n, n);
+    A = (Matrixf)matrixf_dyn(n, n);
     srand(1992);
     for (i = 0; i < n * n; i++) {
       A.data[i] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
@@ -125,14 +118,14 @@ int main(void)
     break;
   case 2:
     n = 3;
-    A = matrixf_new(n, n);
+    A = (Matrixf)matrixf_dyn(n, n);
     at(&A, 0, 0) = 1; at(&A, 0, 1) = 1; at(&A, 0, 2) = 1;
     at(&A, 1, 0) = 0; at(&A, 1, 1) = 1; at(&A, 1, 2) = 0;
     at(&A, 2, 0) = 0; at(&A, 2, 1) = 0; at(&A, 2, 2) = 1;
     break;
   case 3:
     n = 8;
-    A = matrixf_new(n, n);
+    A = (Matrixf)matrixf_dyn(n, n);
     a = 3;
     b = -10;
     at(&A, 0, 0) = +a; at(&A, 0, 1) = -b; at(&A, 0, 2) = +1; at(&A, 0, 3) = +0;
@@ -146,9 +139,9 @@ int main(void)
     break;
   }
   printf("\nA = [\n"); matrixf_print(&A, format_r); printf("];\n");
-  U = matrixf_new(n, n);
-  V = matrixf_new(n, n);
-  W = matrixf_new(n, n);
+  U = (Matrixf)matrixf_dyn(n, n);
+  V = (Matrixf)matrixf_dyn(n, n);
+  W = (Matrixf)matrixf_dyn(n, n);
   matrixf_decomp_schur(&A, &U);
   printf("\nT = [\n"); matrixf_print(&A, format_r); printf("];\n");
   printf("\nU = [\n"); matrixf_print(&U, format_r); printf("];\n");

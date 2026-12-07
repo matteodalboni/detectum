@@ -1,16 +1,8 @@
 #include "detectum.h"
-#include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
 
 #define at(A, i, j) matrixf_at(A, i, j)
-
-static inline Matrixf matrixf_new(size_t rows, size_t cols)
-{
-  Matrixf A = { rows, cols, calloc(rows * cols, sizeof(float)) };
-
-  return A;
-}
 
 static void print_complex_eigenvectors(Matrixf* T, Matrixf* V)
 {
@@ -38,12 +30,12 @@ static void print_complex_eigenvectors(Matrixf* T, Matrixf* V)
 int main(void)
 {
   int i;
-  Matrixf A = matrixf_new(n, n);
-  Matrixf T = matrixf_new(n, n);
-  Matrixf U = matrixf_new(n, n);
-  Matrixf V = matrixf_new(n, n);
-  Matrixf W = matrixf_new(n, n);
-  Matrixf D = matrixf_new(n, n);
+  Matrixf A = matrixf(n, n);
+  Matrixf T = matrixf(n, n);
+  Matrixf U = matrixf(n, n);
+  Matrixf V = matrixf(n, n);
+  Matrixf W = matrixf(n, n);
+  Matrixf D = matrixf(n, n);
   if (!A.data || !T.data || !U.data || !V.data || !W.data || !D.data) return -1;
   float work[4 * (n - 2) * (n - 2) + 2] = { 0 };
 #if 1
@@ -95,13 +87,6 @@ int main(void)
   for (i = 0; i < n * n; i++)
     if (fabsf(D.data[i]) < TOL) D.data[i] = 0;
   printf("\nW'*A*inv(W') = \n"); matrixf_print(&D, "%9.4g ");
-
-  free(A.data);
-  free(T.data);
-  free(U.data);
-  free(V.data);
-  free(W.data);
-  free(D.data);
 
   return 0;
 }

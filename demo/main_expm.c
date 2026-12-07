@@ -5,35 +5,28 @@
 
 #define at(A, i, j) matrixf_at(A, i, j)
 
-static inline Matrixf matrixf_new(size_t rows, size_t cols)
-{
-  Matrixf A = { rows, cols, calloc(rows * cols, sizeof(float)) };
-
-  return A;
-}
-
 #define MATRIX 2
 #define METHOD 1
 
 int main(void)
 {
 #if MATRIX == 0
-#define N 3
-  float A_data[N * N] = {
+#define n 3
+  float A_data[n * n] = {
     1, 1, 0,
     0, 0, 2,
     0, 0, -1
   };
 #elif MATRIX == 1 // defective matrix
-#define N 3
-  float A_data[N * N] = {
+#define n 3
+  float A_data[n * n] = {
     3, 1, 0,
     0, 3, 1,
     0, 0, 3
   };
 #else // defective matrix
-#define N 5
-  float A_data[N * N] = {
+#define n 5
+  float A_data[n * n] = {
     1, 1, 0, 0, 0,
     0, 1, 1, 0, 0,
     0, 0, 1, 1, 0,
@@ -43,23 +36,23 @@ int main(void)
 #endif
   Matrixf A = { 0 };
 
-  matrixf_init(&A, N, N, A_data, 1);
+  matrixf_init(&A, n, n, A_data, 1);
   printf("\nA = \n"); matrixf_print(&A, "%9.4f ");
 #if METHOD // using dedicated function (more accurate)
-  float work[N * (3 * N + 1)] = { 0 };
+  float work[n * (3 * n + 1)] = { 0 };
 
   matrixf_exp(&A, work);
 #else // general method based on diagonalization with perturbation
   size_t i, j;
-  Matrixf U = matrixf_new(N, N);
-  Matrixf V = matrixf_new(N, N);
-  float work[4 * N * N] = { 0 };
-  float normA = normf(A_data, N * N, 1);
-  float scale = 100 * N * epsf(normA);
+  Matrixf U = matrixf(n, n);
+  Matrixf V = matrixf(n, n);
+  float work[4 * n * n] = { 0 };
+  float normA = normf(A_data, n * n, 1);
+  float scale = 100 * n * epsf(normA);
   float re, im, mag;
 
   // Perturb matrix A so that it becomes diagonalizable, if it is not already.
-  for (i = 0; i < N * N; i++) {
+  for (i = 0; i < n * n; i++) {
     A.data[i] += scale * ((float)rand() / (float)RAND_MAX);
   }
   // Apply Schur decomposition so that A = U*T*U'
@@ -67,8 +60,8 @@ int main(void)
   // Get right pseudo-eigenvectors so that A = V*D*inv(V)
   matrixf_get_eigenvectors(&A, &U, &V, 0, 1, work);
   // Transform T into exp(D)
-  for (j = 0; j < N; j++) {
-    if (j == N - 1 || at(&A, j + 1, j) == 0) { // real eigenvalue
+  for (j = 0; j < n; j++) {
+    if (j == n - 1 || at(&A, j + 1, j) == 0) { // real eigenvalue
       for (i = 0; i < j; i++) {
         at(&A, i, j) = 0;
       }
@@ -96,11 +89,9 @@ int main(void)
     return -1;
   }
   matrixf_transpose(&U);
-  for (i = 0; i < N * N; i++) {
+  for (i = 0; i < n * n; i++) {
     A.data[i] = U.data[i];
   }
-  free(U.data);
-  free(V.data);
 #endif
   printf("\nexp(A) = \n"); matrixf_print(&A, "%9.4f ");
 

@@ -20,16 +20,9 @@ static inline double tock(struct timespec* t0) {
 #include <stdlib.h>
 #include <stdio.h>
 
-static inline Matrixf matrixf_new(size_t rows, size_t cols)
-{
-  Matrixf A = { rows, cols, calloc(rows * cols, sizeof(float)) };
-
-  return A;
-}
-
-#define M 2002
-#define N 2001
-#define P 2000
+#define m 2002
+#define n 2001
+#define p 2000
 
 //#define PRINT
 //#define TRANSPOSE
@@ -38,14 +31,14 @@ int main(void)
 {
   int i, transA = 1, transB = 1;
   float alpha = 2, beta = 3;
-  Matrixf A = matrixf_new(M, P), B = matrixf_new(P, N), C = matrixf_new(M, N);
+  Matrixf A = matrixf_dyn(m, p), B = matrixf_dyn(p, n), C = matrixf_dyn(m, n);
 #ifdef TICKTOCK
   struct timespec t0;
 #endif
 
-  for (i = 0; i < M * P; i++) A.data[i] = (float)rand()/(float)RAND_MAX;
-  for (i = 0; i < P * N; i++) B.data[i] = (float)rand()/(float)RAND_MAX;
-  for (i = 0; i < M * N; i++) C.data[i] = (float)rand()/(float)RAND_MAX;
+  for (i = 0; i < m * p; i++) A.data[i] = (float)rand()/(float)RAND_MAX;
+  for (i = 0; i < p * n; i++) B.data[i] = (float)rand()/(float)RAND_MAX;
+  for (i = 0; i < m * n; i++) C.data[i] = (float)rand()/(float)RAND_MAX;
 
   if (transA) matrixf_transpose(&A);
   if (transB) matrixf_transpose(&B);
