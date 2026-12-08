@@ -175,14 +175,6 @@ void matrixf_init(Matrixf* A, size_t rows, size_t cols, float* data, int ordmem)
   }
 }
 
-Matrixf matrixf_make(size_t rows, size_t cols, float* data, int ordmem)
-{
-  Matrixf A;
-
-  matrixf_init(&A, rows, cols, data, ordmem);
-  return A;
-}
-
 void matrixf_print(Matrixf* A, const char* format)
 {
 #ifndef MATRIXF_PRINT_DISABLE

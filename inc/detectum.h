@@ -59,9 +59,6 @@ float housef(float* x, size_t length, size_t stride);
 // can be raised to enable the conversion to column-major memory order.
 void matrixf_init(Matrixf* A, size_t rows, size_t cols, float* data, int ordmem);
 
-// This function is the same as matrixf_init, but returns the matrix by value.
-Matrixf matrixf_make(size_t rows, size_t cols, float* data, int ordmem);
-
 // This function prints the matrix A on the standard output using
 // the specified format.
 // Related macros
