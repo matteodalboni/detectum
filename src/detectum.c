@@ -1454,7 +1454,7 @@ int matrixf_get_eigenvectors(Matrixf* T, Matrixf* U,
   size_t i, j, k, h;
   const size_t n = T->rows;
   float nrm_inv, eigval_re, eigval_im, g, s;
-  Matrixf C = { 0, 0, work }, d = { 0 };
+  Matrixf C = { 0, 0, work }, d = { 0, 1, 0 };
 
   if (V) {
     if (V->rows != n || V->cols != n) {
@@ -1482,8 +1482,8 @@ int matrixf_get_eigenvectors(Matrixf* T, Matrixf* U,
       eigval_re = at(T, k, k);
       eigval_im = 0.0f;
       if (V && k > 0) { // right eigenvector
-        C.rows = C.cols = k;
-        matrixf_init(&d, k, 1, &at(V, 0, k), 0);
+        C.rows = C.cols = d.rows = k;
+        d.data = &at(V, 0, k);
         for (j = 0; j < k; j++) {
           for (i = 0; i < k; i++) {
             at(&C, i, j) = at(T, i, j);
@@ -1500,8 +1500,8 @@ int matrixf_get_eigenvectors(Matrixf* T, Matrixf* U,
       }
       if (W && k < n - 1) { // left eigenvector
         h = n - 1 - k;
-        C.rows = C.cols = h;
-        matrixf_init(&d, h, 1, &at(W, k + 1, k), 0);
+        C.rows = C.cols = d.rows = h;
+        d.data = &at(W, k + 1, k);
         for (j = 0; j < h; j++) {
           for (i = 0; i < h; i++) {
             at(&C, j, i) = at(T, k + 1 + i, k + 1 + j);
@@ -1528,8 +1528,8 @@ int matrixf_get_eigenvectors(Matrixf* T, Matrixf* U,
         if (V) { // right eigenvectors
           s = 1.0f;
           if (k > 0) {
-            C.rows = C.cols = 2 * k;
-            matrixf_init(&d, 2 * k, 1, &at(V, 0, k), 0);
+            C.rows = C.cols = d.rows = 2 * k;
+            d.data = &at(V, 0, k);
             for (j = 0; j < k; j++) {
               for (i = 0; i < k; i++) {
                 at(&C, i, j) = at(&C, k + i, k + j) = at(T, i, j);
@@ -1561,8 +1561,8 @@ int matrixf_get_eigenvectors(Matrixf* T, Matrixf* U,
           s = 1.0f;
           if (k + 2 < n) {
             h = n - 2 - k;
-            C.rows = C.cols = 2 * h;
-            matrixf_init(&d, 2 * h, 1, &at(W, k + 2, k), 0);
+            C.rows = C.cols = d.rows = 2 * h;
+            d.data = &at(W, k + 2, k);
             for (j = 0; j < h; j++) {
               for (i = 0; i < h; i++) {
                 at(&C, j, i) = at(&C, h + j, h + i) =
@@ -1596,8 +1596,8 @@ int matrixf_get_eigenvectors(Matrixf* T, Matrixf* U,
         if (V) { // right eigenvectors
           s = 1.0f;
           if (k > 0) {
-            C.rows = C.cols = 2 * k;
-            matrixf_init(&d, 2 * k, 1, &at(V, 0, k), 0);
+            C.rows = C.cols = d.rows = 2 * k;
+            d.data = &at(V, 0, k);
             for (j = 0; j < k; j++) {
               for (i = 0; i < k; i++) {
                 at(&C, i, j) = at(&C, k + i, k + j) = at(T, i, j);
@@ -1628,8 +1628,8 @@ int matrixf_get_eigenvectors(Matrixf* T, Matrixf* U,
           s = 1.0f;
           if (k + 2 < n) {
             h = n - 2 - k;
-            C.rows = C.cols = 2 * h;
-            matrixf_init(&d, 2 * h, 1, &at(W, k + 2, k), 0);
+            C.rows = C.cols = d.rows = 2 * h;
+            d.data = &at(W, k + 2, k);
             for (j = 0; j < h; j++) {
               for (i = 0; i < h; i++) {
                 at(&C, j, i) = at(&C, h + j, h + i) =
