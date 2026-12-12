@@ -12,15 +12,16 @@ typedef struct {
 } Matrixf;
 
 // This macro initializes a rows-by-cols matrix A, allocating its data 
-// memory on the stack. The elements are set to zero. rows and cols 
-// must be known at compile time.
+// memory on the stack and setting the elements to zero. rows and cols 
+// must be known at compile time. The storage has the lifetime of the 
+// enclosing block.
 #define matrixf(rows, cols) \
 { rows, cols, (float[(rows) * (cols)]) { 0 } }
 
 // This macro initializes a rows-by-cols matrix A, dynamically allocating 
-// its data memory on the heap. The elements are set to zero. This macro 
-// requires stdlib.h to be included. The allocated memory must be freed 
-// by the user calling free().
+// its data memory on the heap and setting the elements to zero. This 
+// macro requires stdlib.h to be included. The allocated memory must be 
+// freed by the user calling free().
 #define matrixf_dyn(rows, cols) \
 { rows, cols, calloc((rows) * (cols), sizeof(float)) }
 
