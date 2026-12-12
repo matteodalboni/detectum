@@ -36,8 +36,7 @@ int main(void)
   float y[PTS] = { 0 };
   float work[WORK_LEN] = { 0 };
 
-  for (i = 0; i < PTS; i++)
-  {
+  for (i = 0; i < PTS; i++) {
     x[i] = i * 4.0f * PI / (float)(PTS - 1);
     y[i] = sinf(x[i]);
   }

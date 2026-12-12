@@ -16,8 +16,7 @@ int main(void)
   float data[M * N] = { 0 };
   Matrixf E = { M, N, data }, Y = { M, 1, y }, X = { N, 1, y };
 
-  for (i = 0; i < M; i++)
-  {
+  for (i = 0; i < M; i++) {
     matrixf_at(&E, i, 0) = 1;
     matrixf_at(&E, i, 1) = expf(-t[i]);
   }
