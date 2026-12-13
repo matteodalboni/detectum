@@ -15,7 +15,7 @@
 #define MATRIXF_DECOMP_SVD_MAX_ITER (100 * (int)n)
 #endif
 #ifndef MATRIXF_DECOMP_SVD_TOL
-#define MATRIXF_DECOMP_SVD_TOL (2e-7f)
+#define MATRIXF_DECOMP_SVD_TOL (1e-6f)
 #endif
 #ifndef MATRIXF_DECOMP_SVD_JACOBI_MAX_ITER
 #define MATRIXF_DECOMP_SVD_JACOBI_MAX_ITER (10 * (int)n)
@@ -810,12 +810,14 @@ int matrixf_decomp_svd(Matrixf* A, Matrixf* U, Matrixf* V)
   }
   small = tol * nrm1;
   while (r > 0 && iter < max_iter) {
-    while (r > 0 && fabsf(at(A, r - 1, r)) <= small) {
+    while (r > 0 && fabsf(at(A, r - 1, r)) <=
+      tol * (fabsf(at(A, r - 1, r - 1)) + fabsf(at(A, r, r)))) {
       r--;
     }
     if (r > 0) {
       q = i = r;
-      while (q > 0 && fabsf(at(A, q - 1, q)) > small) {
+      while (q > 0 && fabsf(at(A, q - 1, q)) >
+        tol * (fabsf(at(A, q - 1, q - 1)) + fabsf(at(A, q, q)))) {
         q--;
       }
       while (i >= q && fabsf(at(A, i, i)) > small) {

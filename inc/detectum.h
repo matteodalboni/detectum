@@ -236,7 +236,7 @@ int matrixf_decomp_cod(Matrixf* A, Matrixf* U, Matrixf* V, Matrixf* perm, float 
 // Related macros
 // - MATRIXF_DECOMP_SVD_MAX_ITER: maximum number of iterations. The default value 
 //   is 100*min(m,n).  
-// - MATRIXF_DECOMP_SVD_TOL: tolerance. The default value is 2e-7.
+// - MATRIXF_DECOMP_SVD_TOL: tolerance. The default value is 1e-6.
 int matrixf_decomp_svd(Matrixf* A, Matrixf* U, Matrixf* V);
 
 // This function performs the singular value decomposition of the m-by-n matrix A
