@@ -58,3 +58,4 @@ make TARGET=<demo_name> EXTRA_CFLAGS="-O3 -fopt-info-vec=vec.log"
 8. Stark, Philip B., and Robert L. Parker. "Bounded-variable least-squares: an algorithm and applications." Computational Statistics 10 (1995): 129-129.
 9. Moler, Cleve, and Charles Van Loan. "Nineteen dubious ways to compute the exponential of a matrix, twenty-five years later." SIAM review 45.1 (2003): 3-49.
 10. Dalton, Barnaby, Amy Wang, and Bob Blainey. "SIMDizing pairwise sums: a summation algorithm balancing accuracy with throughput." Proceedings of the 2014 Workshop on Programming models for SIMD/Vector processing. 2014.
+11. Demmel, James, and Krešimir Veselić. "Jacobi’s method is more accurate than QR." SIAM journal on matrix analysis and applications 13.4 (1992): 1204-1245.
