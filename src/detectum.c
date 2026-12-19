@@ -61,7 +61,7 @@ float dotf(const float* x, size_t step_x,
 {
   size_t i, b, p = 0;
   float v, sum = 0;
-  float stack[sizeof(size_t) * CHAR_BIT] = { 0 };
+  float stack[sizeof(size_t) * CHAR_BIT];
 
   for (i = 0; i < len; i++) {
     v = x[i * step_x] * y[i * step_y];
