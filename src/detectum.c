@@ -55,15 +55,15 @@ float epsf(float x)
   return powf(2.0f, floorf(log2f(fabsf(x))) - 23.0f);
 }
 
-float normf(const float* v, size_t length, size_t stride)
+float normf(const float* v, size_t len, size_t step)
 {
   size_t i;
   float s = 0, h = 0, a;
   const float tsml = NORMF_TSML;
   const float tbig = NORMF_TBIG;
 
-  for (i = 0; i < length; i++) {
-    a = fabsf(v[i * stride]);
+  for (i = 0; i < len; i++) {
+    a = fabsf(v[i * step]);
     if (a > tsml && a < tbig) {
       s += a * a;
     }
@@ -90,34 +90,34 @@ float givensf(float a, float b, float* c, float* s)
   return r;
 }
 
-float housef(float* x, size_t length, size_t stride)
+float housef(float* x, size_t len, size_t step)
 {
   size_t i;
   float b, beta = 0;
   const float a = x[0];
-  const float eps = FLT_EPSILON;
-  const float nrm = normf(x + stride, length - 1, stride);
+  const float tol = FLT_EPSILON * fabsf(a);
+  const float nrm = normf(x + step, len - 1, step);
 
-  if (nrm > eps) {
+  if (nrm > tol) {
     b = a < 0 ? hypotf(a, nrm) : -hypotf(a, nrm);
     beta = (b - a) / b;
     x[0] = b;
-    for (i = 1; i < length; i++) {
-      x[stride * i] /= a - b;
+    for (i = 1; i < len; i++) {
+      x[step * i] /= a - b;
     }
   }
   else if (nrm > 0) {
-    for (i = 1; i < length; i++) {
-      x[stride * i] = 0;
+    for (i = 1; i < len; i++) {
+      x[step * i] = 0;
     }
   }
   return beta;
 }
 
 // Householder transformation X(imin:imax,jmin:jmax) = H*X(imin:imax,jmin:jmax),
-// where H = I - beta*v*v' and v(0) = 1. stride is the increment of v.
+// where H = I - beta*v*v' and v(0) = 1. step is the increment of v.
 static void housef_lmul(Matrixf* X, const float* v, float beta,
-  size_t imin, size_t imax, size_t jmin, size_t jmax, size_t stride)
+  size_t imin, size_t imax, size_t jmin, size_t jmax, size_t step)
 {
   size_t i, j;
   float h, * Xj;
@@ -127,21 +127,21 @@ static void housef_lmul(Matrixf* X, const float* v, float beta,
       Xj = &at(X, 0, j);
       h = Xj[imin];
       for (i = imin + 1; i <= imax; i++) {
-        h += Xj[i] * v[(i - imin) * stride];
+        h += Xj[i] * v[(i - imin) * step];
       }
       h *= beta;
       Xj[imin] -= h;
       for (i = imin + 1; i <= imax; i++) {
-        Xj[i] -= h * v[(i - imin) * stride];
+        Xj[i] -= h * v[(i - imin) * step];
       }
     }
   }
 }
 
 // Householder transformation X(imin:imax,jmin:jmax) = X(imin:imax,jmin:jmax)*H,
-// where H = I - beta*v*v' and v(0) = 1. stride is the increment of v.
+// where H = I - beta*v*v' and v(0) = 1. step is the increment of v.
 static void housef_rmul(Matrixf* X, const float* v, float beta,
-  size_t imin, size_t imax, size_t jmin, size_t jmax, size_t stride)
+  size_t imin, size_t imax, size_t jmin, size_t jmax, size_t step)
 {
   size_t i, j;
   float h;
@@ -150,12 +150,12 @@ static void housef_rmul(Matrixf* X, const float* v, float beta,
     for (i = imin; i <= imax; i++) {
       h = at(X, i, jmin);
       for (j = jmin + 1; j <= jmax; j++) {
-        h += at(X, i, j) * v[(j - jmin) * stride];
+        h += at(X, i, j) * v[(j - jmin) * step];
       }
       h *= beta;
       at(X, i, jmin) -= h;
       for (j = jmin + 1; j <= jmax; j++) {
-        at(X, i, j) -= h * v[(j - jmin) * stride];
+        at(X, i, j) -= h * v[(j - jmin) * step];
       }
     }
   }
@@ -195,7 +195,7 @@ void matrixf_print(Matrixf* A, const char* format)
 int matrixf_permute(Matrixf* A, Matrixf* perm, int reverse, int transP)
 {
   size_t i, j, k, q;
-  const size_t length = perm->rows * perm->cols;
+  const size_t len = perm->rows * perm->cols;
   float t, * x = perm->data, * Ai, * Aj;
 
   if (reverse) {
@@ -209,7 +209,7 @@ int matrixf_permute(Matrixf* A, Matrixf* perm, int reverse, int transP)
   }
   if ((reverse && !transP)
     || (!reverse && transP)) {
-    for (k = 0; k < length; k++) {
+    for (k = 0; k < len; k++) {
       if (x[k] >= 0) {
         j = k;
         i = (size_t)x[j];
@@ -221,7 +221,7 @@ int matrixf_permute(Matrixf* A, Matrixf* perm, int reverse, int transP)
         } while (j != k);
       }
     }
-    for (k = 0; k < length; k++) {
+    for (k = 0; k < len; k++) {
       x[k] = -x[k] - 1.0f;
     }
   }
@@ -229,7 +229,7 @@ int matrixf_permute(Matrixf* A, Matrixf* perm, int reverse, int transP)
     matrixf_transpose(A);
   }
   q = A->rows;
-  for (i = 0; i < length - 1; i++) {
+  for (i = 0; i < len - 1; i++) {
     j = (size_t)x[i];
     while (j < i) {
       j = (size_t)x[j];

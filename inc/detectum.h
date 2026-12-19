@@ -34,14 +34,14 @@ typedef struct {
 float epsf(float x);
 
 // This function computes the 2-norm of vector v without underflow or 
-// overflow. The number of elements of v is length, and stride (> 0) 
-// is its increment.
+// overflow. The number of elements of v is len, and step (> 0) is 
+// its increment.
 // Related macros
 // - NORMF_TSML: Blue's underflow threshold. The default value is 
 //   1.0842022e-19. 
 // - NORMF_TBIG: Blue's overflow threshold. The default value is 
 //   4.5035996e+15.
-float normf(const float* v, size_t length, size_t stride);
+float normf(const float* v, size_t len, size_t step);
 
 // This function computes the Givens rotation pair (c,s) so that 
 // [c -s; s c]*[a; b] = [r; 0].
@@ -49,10 +49,10 @@ float givensf(float a, float b, float* c, float* s);
 
 // This function generates a Householder vector. The vector x is
 // transformed so that x(0) is the norm of x and v = [1; x(1:end)],
-// where v is the normalized Householder vector. length is x number 
-// of elements and stride (> 0) is its increment. Also, the function
+// where v is the normalized Householder vector. len is x number of
+// elements and step (> 0) is its increment. Also, the function
 // returns beta such that H = I - beta*v*v' is a Householder matrix.
-float housef(float* x, size_t length, size_t stride);
+float housef(float* x, size_t len, size_t step);
 
 // This function initializes the rows-by-cols matrix A. The array data
 // collects the matrix elements, which must be stored in column-major order.
