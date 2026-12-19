@@ -33,6 +33,13 @@ typedef struct {
 // larger floating-point number.
 float epsf(float x);
 
+// This function computes the dot product of the two vectors x and y
+// using the pairwise summation algorithm by Dalton, Wang and Blainey.
+// step_x (> 0) and step_y (> 0) are the the increments of x and y,
+// respectively. len is the length of the two vectors.
+float dotf(const float* x, size_t step_x,
+  const float* y, size_t step_y, size_t len);
+
 // This function computes the 2-norm of vector v without underflow or 
 // overflow. The number of elements of v is len, and step (> 0) is 
 // its increment.

@@ -1,4 +1,5 @@
 #include "detectum.h"
+#include <limits.h>
 #include <float.h>
 #include <math.h>
 #ifndef MATRIXF_PRINT_DISABLE
@@ -53,6 +54,26 @@
 float epsf(float x)
 {
   return powf(2.0f, floorf(log2f(fabsf(x))) - 23.0f);
+}
+
+float dotf(const float* x, size_t step_x,
+  const float* y, size_t step_y, size_t len)
+{
+  size_t i, b, p = 0;
+  float v, sum = 0;
+  float stack[sizeof(size_t) * CHAR_BIT] = { 0 };
+
+  for (i = 0; i < len; i++) {
+    v = x[i * step_x] * y[i * step_y];
+    for (b = 1; b & i; b <<= 1, p--) {
+      v += stack[p - 1];
+    }
+    stack[p++] = v;
+  }
+  while (p) {
+    sum += stack[--p];
+  }
+  return sum;
 }
 
 float normf(const float* v, size_t len, size_t step)
@@ -125,10 +146,8 @@ static void housef_lmul(Matrixf* X, const float* v, float beta,
   if (beta != 0) {
     for (j = jmin; j <= jmax; j++) {
       Xj = &at(X, 0, j);
-      h = Xj[imin];
-      for (i = imin + 1; i <= imax; i++) {
-        h += Xj[i] * v[(i - imin) * step];
-      }
+      h = dotf(Xj + imin + 1, 1, v + step, step, imax - imin);
+      h += Xj[imin];
       h *= beta;
       Xj[imin] -= h;
       for (i = imin + 1; i <= imax; i++) {
@@ -144,14 +163,13 @@ static void housef_rmul(Matrixf* X, const float* v, float beta,
   size_t imin, size_t imax, size_t jmin, size_t jmax, size_t step)
 {
   size_t i, j;
+  const size_t m = X->rows;
   float h;
 
   if (beta != 0) {
     for (i = imin; i <= imax; i++) {
-      h = at(X, i, jmin);
-      for (j = jmin + 1; j <= jmax; j++) {
-        h += at(X, i, j) * v[(j - jmin) * step];
-      }
+      h = dotf(&at(X, i, jmin + 1), m, v + step, step, jmax - jmin);
+      h += at(X, i, jmin);
       h *= beta;
       at(X, i, jmin) -= h;
       for (j = jmin + 1; j <= jmax; j++) {
