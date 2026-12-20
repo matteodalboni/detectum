@@ -60,15 +60,22 @@ float dotf(const float* x, size_t step_x,
   const float* y, size_t step_y, size_t len)
 {
   size_t i, b, p = 0;
-  float v, sum = 0;
+  float v, w, sum = 0;
   float stack[sizeof(size_t) * CHAR_BIT];
 
-  for (i = 0; i < len; i++) {
-    v = x[i * step_x] * y[i * step_y];
-    for (b = 1; b & i; b <<= 1, p--) {
+  for (i = 0; i + 3 < len; i += 4) {
+    v = x[(i + 0) * step_x] * y[(i + 0) * step_y]
+      + x[(i + 1) * step_x] * y[(i + 1) * step_y];
+    w = x[(i + 2) * step_x] * y[(i + 2) * step_y]
+      + x[(i + 3) * step_x] * y[(i + 3) * step_y];
+    v += w;
+    for (b = 4; b & i; b <<= 1, p--) {
       v += stack[p - 1];
     }
     stack[p++] = v;
+  }
+  for (; i < len; i++) {
+    sum += x[i * step_x] * y[i * step_y];
   }
   while (p) {
     sum += stack[--p];
