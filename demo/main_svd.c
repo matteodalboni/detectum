@@ -94,8 +94,8 @@ int main(void)
   // (https://www.mathworks.com/matlabcentral/fileexchange/12674-simple-svd), 
   // MATLAB Central File Exchange. Retrieved November 26, 2026. 
   for (i = 0; i < p * p; i++) {
-    if (i < m * m) U.data[i] = !(i % (m + 1));
-    if (i < n * n) V.data[i] = !(i % (n + 1));
+    if (i < m * m) U.data[i] = (float)!(i % (m + 1));
+    if (i < n * n) V.data[i] = (float)!(i % (n + 1));
   }
   for (j = 0; j < 2 * iter; j++) {
     if (j) matrixf_permute(&A, &P, 1, 0);

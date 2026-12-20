@@ -59,6 +59,8 @@ float givensf(float a, float b, float* c, float* s);
 // where v is the normalized Householder vector. len is x number of
 // elements and step (> 0) is its increment. Also, the function
 // returns beta such that H = I - beta*v*v' is a Householder matrix.
+// Related macros
+// - HOUSEF_TOL: tolerance. The default value is 1e-6.
 float housef(float* x, size_t len, size_t step);
 
 // This function initializes the rows-by-cols matrix A. The array data

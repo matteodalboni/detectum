@@ -12,6 +12,9 @@
 #ifndef NORMF_TBIG
 #define NORMF_TBIG (4.5035996e+15f)
 #endif
+#ifndef HOUSEF_TOL
+#define HOUSEF_TOL (1e-6f)
+#endif
 #ifndef MATRIXF_DECOMP_SVD_MAX_ITER
 #define MATRIXF_DECOMP_SVD_MAX_ITER (100 * (int)n)
 #endif
@@ -123,10 +126,10 @@ float housef(float* x, size_t len, size_t step)
   size_t i;
   float b, beta = 0;
   const float a = x[0];
-  const float tol = FLT_EPSILON * fabsf(a);
+  const float tol = HOUSEF_TOL;
   const float nrm = normf(x + step, len - 1, step);
 
-  if (nrm > tol) {
+  if (nrm > tol * fabsf(a)) {
     b = a < 0 ? hypotf(a, nrm) : -hypotf(a, nrm);
     beta = (b - a) / b;
     x[0] = b;
