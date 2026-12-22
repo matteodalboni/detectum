@@ -299,7 +299,7 @@ void matrixf_transpose(Matrixf* A)
   else if (m > 1 && n > 1) {
     for (j = i = 1; i < k; j = ++i) {
       do {
-        j = (j * m) % k;
+        j = j * m - k * (j / n);
       } while (j < i);
       t = d[i];
       d[i] = d[j];
