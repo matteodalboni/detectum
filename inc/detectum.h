@@ -497,8 +497,10 @@ int matrixf_sqrt(Matrixf* A, float* work);
 // matrices, alpha and beta are scalars, and op(X) is one of X or its
 // transpose. Therefore, if transX = 0, op(X) = X, else op(X) = X', X' being 
 // the transpose of X. C must be a distinct instance with respect to A and B.
-// Matrices A and B remain unchanged. On size mismatch, the function returns -1.
-// On success, it returns 0.
+// Matrix B remains unchanged. If transA is not 0, matrix A is temporarily 
+// transposed in place during the function call and is transposed back before
+// the function returns. On size mismatch, the function returns -1. On success,
+// it returns 0.
 int matrixf_multiply(Matrixf* A, Matrixf* B, Matrixf* C,
   float alpha, float beta, int transA, int transB);
 

@@ -2600,31 +2600,30 @@ int matrixf_multiply(Matrixf* A, Matrixf* B, Matrixf* C,
   const size_t f = transA && (A == B) ? !transB : transB;
   float b, * Ak, * Cj;
 
+  if (m != (transA ? A->cols : A->rows) || p != q || r != n) {
+    return -1;
+  }
   for (i = 0; i < m * n; i++) {
     C->data[i] *= beta;
   }
-  if (alpha == 0) {
-    return 0;
-  }
-  if (transA) {
-    matrixf_transpose(A);
-  }
-  if (m != A->rows || p != q || r != n) {
-    return -1;
-  }
-  for (j = 0; j < n; j++) {
-    Cj = &at(C, 0, j);
-    for (k = 0; k < p; k++) {
-      b = f ? at(B, j, k) : at(B, k, j);
-      b *= alpha;
-      Ak = &at(A, 0, k);
-      for (i = 0; i < m; i++) {
-        Cj[i] += Ak[i] * b;
+  if (alpha != 0) {
+    if (transA) {
+      matrixf_transpose(A);
+    }
+    for (j = 0; j < n; j++) {
+      Cj = &at(C, 0, j);
+      for (k = 0; k < p; k++) {
+        b = f ? at(B, j, k) : at(B, k, j);
+        b *= alpha;
+        Ak = &at(A, 0, k);
+        for (i = 0; i < m; i++) {
+          Cj[i] += Ak[i] * b;
+        }
       }
     }
-  }
-  if (transA) {
-    matrixf_transpose(A);
+    if (transA) {
+      matrixf_transpose(A);
+    }
   }
   return 0;
 }
