@@ -15,6 +15,9 @@
 #ifndef HOUSEF_TOL
 #define HOUSEF_TOL (1e-6f)
 #endif
+#ifndef MATRIXF_TRANSPOSE_MIN_GCD
+#define MATRIXF_TRANSPOSE_MIN_GCD (8)
+#endif
 #ifndef MATRIXF_DECOMP_SVD_MAX_ITER
 #define MATRIXF_DECOMP_SVD_MAX_ITER (100 * (int)n)
 #endif
@@ -278,13 +281,55 @@ int matrixf_permute(Matrixf* A, Matrixf* perm, int reverse, int transP)
   return 0;
 }
 
+// Blocked variant of matrixf_transpose. 
+// Developed in collaboration with Claude, Anthropic.
+static void transpose_blocks(float* d, size_t m, size_t n, size_t g)
+{
+  const size_t mb = m / g;
+  const size_t nb = n / g;
+  const size_t ns = m * nb - 1;
+  const size_t c1 = mb * (n - 1);
+  const size_t c2 = m - 1;
+  size_t i, j, b, i0, j0;
+  float t, * p, * q;
+
+  for (j = 0; j < nb; j++) {
+    for (i = 0; i < mb; i++) {
+      b = i * g + j * g * m;
+      for (j0 = 0; j0 < g; j0++) {
+        for (i0 = j0 + 1; i0 < g; i0++) {
+          t = d[b + i0 + j0 * m];
+          d[b + i0 + j0 * m] = d[b + j0 + i0 * m];
+          d[b + j0 + i0 * m] = t;
+        }
+      }
+    }
+  }
+  for (i = 1; i < ns; i++) {
+    j = i;
+    do {
+      j = j * m - c1 * (j / nb) - c2 * (j / n);
+    } while (j < i);
+    if (i != j) {
+      p = d + i * g;
+      q = d + j * g;
+      for (j0 = 0; j0 < g; j0++) {
+        t = p[j0];
+        p[j0] = q[j0];
+        q[j0] = t;
+      }
+    }
+  }
+}
+
 void matrixf_transpose(Matrixf* A)
 {
-  size_t i, j;
+  size_t i, j, g, h;
   float t, * d = A->data;
   const size_t m = A->rows;
   const size_t n = A->cols;
-  const size_t k = m * n - 1;
+  const size_t ns = m * n - 1;
+  const size_t gmin = MATRIXF_TRANSPOSE_MIN_GCD;
 
   if (m == n) {
     for (j = 0; j < n - 1; j++) {
@@ -297,13 +342,26 @@ void matrixf_transpose(Matrixf* A)
     }
   }
   else if (m > 1 && n > 1) {
-    for (j = i = 1; i < k; j = ++i) {
-      do {
-        j = j * m - k * (j / n);
-      } while (j < i);
-      t = d[i];
-      d[i] = d[j];
-      d[j] = t;
+    for (g = m, h = n; h;) {
+      i = g % h;
+      g = h;
+      h = i;
+    }
+    if (g >= gmin) {
+      transpose_blocks(d, m, n, g);
+    }
+    else {
+      for (i = 1; i < ns; i++) {
+        j = i;
+        do {
+          j = j * m - ns * (j / n);
+        } while (j < i);
+        if (i != j) {
+          t = d[i];
+          d[i] = d[j];
+          d[j] = t;
+        }
+      }
     }
   }
   A->rows = n;

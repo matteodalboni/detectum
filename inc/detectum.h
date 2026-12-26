@@ -6,8 +6,8 @@
 // Matrix of single-precision floating-point values.
 // The elements are stored contiguously in column-major order.
 typedef struct {
-  size_t rows; // number of rows (must be <= 2^24 = 16777216)
-  size_t cols; // number of columns (must be <= 2^24 = 16777216)
+  size_t rows; // number of rows (must be > 0 and <= 2^24 = 16777216)
+  size_t cols; // number of columns (must be > 0 and <= 2^24 = 16777216)
   float* data; // pointer to the elements
 } Matrixf;
 
@@ -99,7 +99,19 @@ void matrixf_print(Matrixf* A, const char* format);
 // On size mismatch, the function returns -1. On success, it returns 0.
 int matrixf_permute(Matrixf* A, Matrixf* perm, int reverse, int transP);
 
-// This function transposes in place the input matrix.
+// This function transposes in place the m-by-n matrix A. If A is square,
+// the elements are swapped across the diagonal. Otherwise, when the greatest 
+// common divisor (GCD) of m and n is < MATRIXF_TRANSPOSE_MIN_GCD, the 
+// function uses a follow-the-cycle algorithm. When the GCD of m and n 
+// is >= MATRIXF_TRANSPOSE_MIN_GCD, a blocked variant of the same algorithm 
+// is used, which comprises three steps: 
+// 1) the matrix is partitioned into g-by-g blocks (g is the GCD of m and n); 
+// 2) each block is transposed in place; 
+// 3) the g-element column segments of the blocks are moved to their final
+//    locations by a follow-the-cycle algorithm.
+// Related macros
+// - MATRIXF_TRANSPOSE_MIN_GCD: minimum GCD to use the blocked algorithm. 
+//   The default value is 8.
 void matrixf_transpose(Matrixf* A);
 
 // This function performs the Cholesky decomposition of the square symmetric 
