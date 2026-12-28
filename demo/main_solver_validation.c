@@ -30,24 +30,8 @@ fclose(fileID);
 figure; plot(x(:)-xc(:))
 */
 
-#define TICKTOCK
-
-#ifdef TICKTOCK
-#include <time.h>
-static inline int tick(struct timespec* t0) {
-#ifdef _WIN32
-  if (timespec_get(t0, TIME_UTC) == TIME_UTC) return 1;
-#else
-  if (clock_gettime(CLOCK_REALTIME, t0) == 0) return 1;
-#endif
-  return 0;
-}
-static inline double tock(struct timespec* t0) {
-  struct timespec tf = { 0 }; tick(&tf);
-  return ((tf.tv_sec - t0->tv_sec) + ((tf.tv_nsec - t0->tv_nsec) * 1e-9));
-}
-#endif
 #include "detectum.h"
+#include "tictoc.h"
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -62,21 +46,16 @@ int main(void)
   FILE* x_file = fopen("../x.bin", "wb");
   Matrixf A = matrixf_dyn(m, n), B = matrixf_dyn(m, p);
   Matrixf X = { n, p, B.data };
-#ifdef TICKTOCK
   struct timespec t0;
-#endif
+
   if (!A.data || !B.data) return -1;
   fread(A.data, sizeof(float), A.rows * A.cols, A_file);
   fread(B.data, sizeof(float), B.rows * B.cols, b_file);
   fclose(A_file);
   fclose(b_file);
-#ifdef TICKTOCK
-  tick(&t0);
-#endif
+  tic(&t0);
   if (matrixf_solve_qr(&A, &B, &X)) return -1;
-#ifdef TICKTOCK
-  printf("Elapsed time: %f s\n", tock(&t0));
-#endif
+  printf("Elapsed time: %f s\n", toc(&t0));
   fwrite(X.data, sizeof(float), X.rows * X.cols, x_file);
   fclose(x_file);
   free(A.data);

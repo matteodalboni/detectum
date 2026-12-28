@@ -102,13 +102,13 @@ int matrixf_permute(Matrixf* A, Matrixf* perm, int reverse, int transP);
 // This function transposes in place the m-by-n matrix A. If A is square,
 // the elements are swapped across the diagonal. Otherwise, when the greatest 
 // common divisor (GCD) of m and n is < MATRIXF_TRANSPOSE_MIN_GCD, the 
-// function uses a follow-the-cycle algorithm. When the GCD of m and n 
+// function uses a follow-the-cycles algorithm. When the GCD of m and n 
 // is >= MATRIXF_TRANSPOSE_MIN_GCD, a blocked variant of the same algorithm 
 // is used, which comprises three steps: 
 // 1) the matrix is partitioned into g-by-g blocks (g is the GCD of m and n); 
 // 2) each block is transposed in place; 
 // 3) the g-element column segments of the blocks are moved to their final
-//    locations by a follow-the-cycle algorithm.
+//    locations by a follow-the-cycles algorithm.
 // Related macros
 // - MATRIXF_TRANSPOSE_MIN_GCD: minimum GCD to use the blocked algorithm. 
 //   The default value is 8.
@@ -508,8 +508,9 @@ int matrixf_sqrt(Matrixf* A, float* work);
 // the form C = alpha*op(A)*op(B) + beta*C, where A, B and C are general 
 // matrices, alpha and beta are scalars, and op(X) is one of X or its
 // transpose. Therefore, if transX = 0, op(X) = X, else op(X) = X', X' being 
-// the transpose of X. C must be a distinct instance with respect to A and B.
-// Matrix B remains unchanged. If transA is not 0, matrix A is temporarily 
+// the transpose of X. However, if beta is 0, C is not read and is computed 
+// as C = alpha*op(A)*op(B). C must be a distinct instance with respect to A 
+// and B. Matrix B remains unchanged. If transA is not 0, matrix A is temporarily 
 // transposed in place during the function call and is transposed back before
 // the function returns. On size mismatch, the function returns -1. On success,
 // it returns 0.

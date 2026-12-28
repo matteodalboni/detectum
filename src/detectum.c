@@ -293,6 +293,7 @@ static void transpose_blocks(float* d, size_t m, size_t n, size_t g)
   size_t i, j, b, i0, j0;
   float t, * p, * q;
 
+  // Transpose each g x g block in place
   for (j = 0; j < nb; j++) {
     for (i = 0; i < mb; i++) {
       b = i * g + j * g * m;
@@ -305,6 +306,12 @@ static void transpose_blocks(float* d, size_t m, size_t n, size_t g)
       }
     }
   }
+  // Permute the segments of g floats: (I, c, J) -> (J, c, I),
+  // where I and J are the block subscripts, and c is the 
+  // column subscript within the block (I, J).
+  // In essence, this swaps the first and third dimensions of
+  // a 3D tensor of size mb x g x nb (first index fastest),
+  // whose elements are whole segments.
   for (i = 1; i < ns; i++) {
     j = i;
     do {
@@ -2661,8 +2668,15 @@ int matrixf_multiply(Matrixf* A, Matrixf* B, Matrixf* C,
   if (m != (transA ? A->cols : A->rows) || p != q || r != n) {
     return -1;
   }
-  for (i = 0; i < m * n; i++) {
-    C->data[i] *= beta;
+  if (beta != 0) {
+    for (i = 0; i < m * n; i++) {
+      C->data[i] *= beta;
+    }
+  }
+  else {
+    for (i = 0; i < m * n; i++) {
+      C->data[i] = 0.0f;
+    }
   }
   if (alpha != 0) {
     if (transA) {

@@ -1,22 +1,5 @@
-#define TICKTOCK
-
-#ifdef TICKTOCK
-#include <time.h>
-static inline int tick(struct timespec* t0) {
-#ifdef _WIN32
-  if (timespec_get(t0, TIME_UTC) == TIME_UTC) return 1;
-#else
-  if (clock_gettime(CLOCK_REALTIME, t0) == 0) return 1;
-#endif
-  return 0;
-}
-static inline double tock(struct timespec* t0) {
-  struct timespec tf = { 0 }; tick(&tf);
-  return ((tf.tv_sec - t0->tv_sec) + ((tf.tv_nsec - t0->tv_nsec) * 1e-9));
-}
-#endif
-
 #include "detectum.h"
+#include "tictoc.h"
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -43,7 +26,7 @@ int matrixf_multiply_accurate(Matrixf* A, Matrixf* B, Matrixf* C,
   }
   for (j = 0; j < n; j++) {
     for (i = 0; i < m; i++) {
-      at(C, i, j) *= beta;
+      at(C, i, j) = beta ? at(C, i, j) * beta : 0.0f;
       at(C, i, j) += alpha * dotf(&at(A, 0, i), 1, &at(B, 0, j), 1, p);
     }
   }
@@ -72,9 +55,7 @@ int main(void)
   Matrixf A = matrixf_dyn(m, p);
   Matrixf B = matrixf_dyn(p, n);
   Matrixf C = matrixf_dyn(m, n);
-#ifdef TICKTOCK
   struct timespec t0;
-#endif
 
   for (i = 0; i < m * p; i++) A.data[i] = (float)rand() / (float)RAND_MAX;
   for (i = 0; i < p * n; i++) B.data[i] = (float)rand() / (float)RAND_MAX;
@@ -95,22 +76,16 @@ int main(void)
   fwrite(B.data, sizeof(float), B.rows * B.cols, B_file); fclose(B_file);
   fwrite(C.data, sizeof(float), C.rows * C.cols, C_file); fclose(C_file);
 #endif
-#ifdef TICKTOCK
-  tick(&t0);
-#endif
+  tic(&t0);
 #ifndef TRANSPOSE
   if (!MATRIXF_MULTIPLY(&A, &B, &C, alpha, beta, transA, transB)) {
-#ifdef TICKTOCK
-    printf("Elapsed time: %f s\n\n", tock(&t0));
-#endif
+    printf("Elapsed time: %f s\n\n", toc(&t0));
   }
 #else
   if (transB) matrixf_transpose(&B);
   if (!MATRIXF_MULTIPLY(&A, &B, &C, alpha, beta, transA, 0)) {
     if (transB) matrixf_transpose(&B);
-#ifdef TICKTOCK
-    printf("Elapsed time: %f s\n\n", tock(&t0));
-#endif
+    printf("Elapsed time: %f s\n\n", toc(&t0));
   }
 #endif
   else {
