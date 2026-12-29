@@ -50,24 +50,24 @@ int main(void)
 {
   const size_t n = (int)roundf(sqrtf(sizeof(A_data) / sizeof(A_data[0])));
   size_t i;
-  Matrixf A = { n, n, A_data };
-  Matrixf A_copy = matrixf_dyn(n, n);
-  Matrixf U = matrixf_dyn(n, n);
-  Matrixf B = matrixf_dyn(n, n);
+  Dtm_matf A = { n, n, A_data };
+  Dtm_matf A_copy = dtm_matf_dyn(n, n);
+  Dtm_matf U = dtm_matf_dyn(n, n);
+  Dtm_matf B = dtm_matf_dyn(n, n);
 
   for (i = 0; i < n * n; i++) A_copy.data[i] = A_data[i];
-  printf("A = \n"); matrixf_print(&A, "%9.4g ");
-  matrixf_decomp_schur_symm(&A, &U);
-  printf("\nD = \n"); matrixf_print(&A, "%9.4g ");
-  printf("\nU = \n"); matrixf_print(&U, "%9.4g ");
+  printf("A = \n"); dtm_matf_print(&A, "%9.4g ");
+  dtm_matf_decomp_schur_symm(&A, &U);
+  printf("\nD = \n"); dtm_matf_print(&A, "%9.4g ");
+  printf("\nU = \n"); dtm_matf_print(&U, "%9.4g ");
 
-  matrixf_multiply(&U, &U, &B, 1, 0, 1, 0);
-  printf("\nU'*U = \n"); matrixf_print(&B, "%9.4f ");
-  matrixf_multiply(&U, &U, &B, 1, 0, 0, 1);
-  printf("\nU*U' = \n"); matrixf_print(&B, "%9.4f ");
+  dtm_matf_multiply(&U, &U, &B, 1, 0, 1, 0);
+  printf("\nU'*U = \n"); dtm_matf_print(&B, "%9.4f ");
+  dtm_matf_multiply(&U, &U, &B, 1, 0, 0, 1);
+  printf("\nU*U' = \n"); dtm_matf_print(&B, "%9.4f ");
 
-  matrixf_multiply_inplace(&A, &U, &U, 0, 1, B.data);
-  printf("\nU*D*U' = \n"); matrixf_print(&A, "%9.4g ");
+  dtm_matf_multiply_inplace(&A, &U, &U, 0, 1, B.data);
+  printf("\nU*D*U' = \n"); dtm_matf_print(&A, "%9.4g ");
   for (i = 0; i < n * n; i++) A_copy.data[i] -= A_data[i];
   printf("\n||U*D*U' - A||_F = %g\n", normf(A_copy.data, n * n, 1));
 

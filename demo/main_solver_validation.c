@@ -44,8 +44,8 @@ int main(void)
   FILE* A_file = fopen("../A.bin", "rb");
   FILE* b_file = fopen("../b.bin", "rb");
   FILE* x_file = fopen("../x.bin", "wb");
-  Matrixf A = matrixf_dyn(m, n), B = matrixf_dyn(m, p);
-  Matrixf X = { n, p, B.data };
+  Dtm_matf A = dtm_matf_dyn(m, n), B = dtm_matf_dyn(m, p);
+  Dtm_matf X = { n, p, B.data };
   struct timespec t0;
 
   if (!A.data || !B.data) return -1;
@@ -54,7 +54,7 @@ int main(void)
   fclose(A_file);
   fclose(b_file);
   tic(&t0);
-  if (matrixf_solve_qr(&A, &B, &X)) return -1;
+  if (dtm_matf_solve_qr(&A, &B, &X)) return -1;
   printf("Elapsed time: %f s\n", toc(&t0));
   fwrite(X.data, sizeof(float), X.rows * X.cols, x_file);
   fclose(x_file);

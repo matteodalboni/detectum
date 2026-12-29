@@ -53,32 +53,32 @@ int main(void)
   size_t i;
   float Q_data[M * M] = { 0 }, QR_data[M * N] = { 0 };
   float P_data[N * N] = { 0 }, perm_data[N] = { 0 };
-  Matrixf A = { 0 }, Q = { 0 }, QR = { 0 }, P = { 0 }, perm = { 0 };
+  Dtm_matf A = { 0 }, Q = { 0 }, QR = { 0 }, P = { 0 }, perm = { 0 };
 
   for (i = 0; i < N * N; i++) P_data[i] = !(i % (N + 1));
 
-  matrixf_init(&A, M, N, A_data, 1);
-  matrixf_init(&Q, M, M, Q_data, 0);
-  matrixf_init(&P, N, N, P_data, 0);
-  matrixf_init(&perm, 1, N, perm_data, 0);
-  printf("\nA = \n"); matrixf_print(&A, "%9.4f ");
+  dtm_matf_init(&A, M, N, A_data, 1);
+  dtm_matf_init(&Q, M, M, Q_data, 0);
+  dtm_matf_init(&P, N, N, P_data, 0);
+  dtm_matf_init(&perm, 1, N, perm_data, 0);
+  printf("\nA = \n"); dtm_matf_print(&A, "%9.4f ");
   for (i = 0; i < M * N; i++) A_data_copy[i] = A_data[i];
 
-  matrixf_decomp_qr(&A, &Q, &perm, 0);
-  matrixf_permute(&P, &perm, 0, 0);
-  printf("\nQ = \n"); matrixf_print(&Q, "%9.4f ");
-  printf("\nR = \n"); matrixf_print(&A, "%9.4f ");
-  printf("\nP = \n"); matrixf_print(&P, "%5.0f ");
+  dtm_matf_decomp_qr(&A, &Q, &perm, 0);
+  dtm_matf_permute(&P, &perm, 0, 0);
+  printf("\nQ = \n"); dtm_matf_print(&Q, "%9.4f ");
+  printf("\nR = \n"); dtm_matf_print(&A, "%9.4f ");
+  printf("\nP = \n"); dtm_matf_print(&P, "%5.0f ");
 
-  matrixf_init(&QR, M, N, QR_data, 0);
-  matrixf_multiply(&Q, &A, &QR, 1, 0, 0, 0);
-  printf("\nQ*R = \n"); matrixf_print(&QR, "%9.4f ");
+  dtm_matf_init(&QR, M, N, QR_data, 0);
+  dtm_matf_multiply(&Q, &A, &QR, 1, 0, 0, 0);
+  printf("\nQ*R = \n"); dtm_matf_print(&QR, "%9.4f ");
   A.rows = M;
   A.cols = N;
-  //matrixf_multiply(&QR, &P, &A, 1, 0, 0, 1);
-  matrixf_permute(&QR, &perm, 0, 1);
+  //dtm_matf_multiply(&QR, &P, &A, 1, 0, 0, 1);
+  dtm_matf_permute(&QR, &perm, 0, 1);
   for (i = 0; i < M * N; i++) A.data[i] = QR.data[i];
-  printf("\nQ*R*P' = \n"); matrixf_print(&A, "%9.4f ");
+  printf("\nQ*R*P' = \n"); dtm_matf_print(&A, "%9.4f ");
   for (i = 0; i < M * N; i++) A_data_copy[i] -= A_data[i];
   printf("\n||Q*R*P' - A||_F = %g\n", normf(A_data_copy, M * N, 1));
 

@@ -2,16 +2,16 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-#define at(A, i, j) matrixf_at(A, i, j)
+#define at(A, i, j) dtm_matf_at(A, i, j)
 
-static void unpack_bidiag(Matrixf* A, Matrixf* U, Matrixf* V)
+static void unpack_bidiag(Dtm_matf* A, Dtm_matf* U, Dtm_matf* V)
 {
   size_t i, j;
 
   if (A->rows < A->cols) {
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
     unpack_bidiag(A, V, U);
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
     return;
   }
   for (i = 0; i < U->cols; i++) {
@@ -20,14 +20,14 @@ static void unpack_bidiag(Matrixf* A, Matrixf* U, Matrixf* V)
   for (i = 0; i < V->cols; i++) {
     at(V, i, i) = 1;
   }
-  matrixf_unpack_house(A, U, 0, 0);
-  matrixf_transpose(A);
-  matrixf_unpack_house(A, V, 1, 0);
-  matrixf_transpose(A);
+  dtm_matf_unpack_house(A, U, 0, 0);
+  dtm_matf_transpose(A);
+  dtm_matf_unpack_house(A, V, 1, 0);
+  dtm_matf_transpose(A);
   if (U->rows > U->cols) {
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
     A->cols = A->rows;
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
   }
   for (j = 0; j < A->cols; j++) {
     for (i = 0; i < A->rows; i++) {
@@ -58,29 +58,29 @@ int main(void)
   };
   float A_data_copy[m * n] = { 0 };
   size_t i;
-  Matrixf A, C;
-  Matrixf U = matrixf_dyn(m, m);
-  Matrixf V = matrixf_dyn(n, n);
+  Dtm_matf A, C;
+  Dtm_matf U = dtm_matf_dyn(m, m);
+  Dtm_matf V = dtm_matf_dyn(n, n);
 
-  matrixf_init(&A, m, n, A_data, 1);
+  dtm_matf_init(&A, m, n, A_data, 1);
   for (i = 0; i < m * n; i++) A_data_copy[i] = A_data[i];
-  printf("A = [\n"); matrixf_print(&A, "%9.4f "); printf("];\n\n");
+  printf("A = [\n"); dtm_matf_print(&A, "%9.4f "); printf("];\n\n");
 #if ONE_STEP
-  matrixf_decomp_bidiag(&A, &U, &V);
+  dtm_matf_decomp_bidiag(&A, &U, &V);
 #else
-  matrixf_decomp_bidiag(&A, 0, 0);
+  dtm_matf_decomp_bidiag(&A, 0, 0);
   unpack_bidiag(&A, &U, &V);
 #endif
-  printf("B = [\n"); matrixf_print(&A, "%9.4f "); printf("];\n\n");
-  printf("U = [\n"); matrixf_print(&U, "%9.4f "); printf("];\n\n");
-  printf("V = [\n"); matrixf_print(&V, "%9.4f "); printf("];\n\n");
+  printf("B = [\n"); dtm_matf_print(&A, "%9.4f "); printf("];\n\n");
+  printf("U = [\n"); dtm_matf_print(&U, "%9.4f "); printf("];\n\n");
+  printf("V = [\n"); dtm_matf_print(&V, "%9.4f "); printf("];\n\n");
 
-  C = (Matrixf)matrixf_dyn(U.rows, A.cols);
-  matrixf_multiply(&U, &A, &C, 1, 0, 0, 0);
+  C = (Dtm_matf)dtm_matf_dyn(U.rows, A.cols);
+  dtm_matf_multiply(&U, &A, &C, 1, 0, 0, 0);
   A.rows = m;
   A.cols = n;
-  matrixf_multiply(&C, &V, &A, 1, 0, 0, 1);
-  printf("U*B*V' = [\n"); matrixf_print(&A, "%9.4f "); printf("];\n\n");
+  dtm_matf_multiply(&C, &V, &A, 1, 0, 0, 1);
+  printf("U*B*V' = [\n"); dtm_matf_print(&A, "%9.4f "); printf("];\n\n");
   for (i = 0; i < m * n; i++) A_data_copy[i] -= A_data[i];
   printf("||U*B*V' - A||_F = %g\n", normf(A_data_copy, m * n, 1));
 

@@ -6,12 +6,12 @@
 // matrix multiplications. The array work is the additional workspace memory:
 // its minimum length is 2*n*n. The function returns -1 if the input matrix is 
 // not square.
-static int powmi(Matrixf* A, size_t p, float* work)
+static int powmi(Dtm_matf* A, size_t p, float* work)
 {
   const size_t n = A->rows;
   size_t s = 1, i = 0, j, k = 0;
-  Matrixf Z = { n, n, work };
-  Matrixf F = { n, n, work + n * n };
+  Dtm_matf Z = { n, n, work };
+  Dtm_matf F = { n, n, work + n * n };
 
   if (A->cols != n) {
     return -1;
@@ -26,7 +26,7 @@ static int powmi(Matrixf* A, size_t p, float* work)
       Z.data[j] = A->data[j];
     }
     while (!((p & (s << i)) >> i)) {
-      matrixf_multiply(&Z, &Z, A, 1, 0, 0, 0);
+      dtm_matf_multiply(&Z, &Z, A, 1, 0, 0, 0);
       for (j = 0; j < n * n; j++) {
         Z.data[j] = A->data[j];
       }
@@ -36,12 +36,12 @@ static int powmi(Matrixf* A, size_t p, float* work)
       F.data[j] = Z.data[j];
     }
     while ((s << ++i) <= p) {
-      matrixf_multiply(&Z, &Z, A, 1, 0, 0, 0);
+      dtm_matf_multiply(&Z, &Z, A, 1, 0, 0, 0);
       for (j = 0; j < n * n; j++) {
         Z.data[j] = A->data[j];
       }
       if ((p & (s << i)) >> i) {
-        matrixf_multiply(&F, &Z, A, 1, 0, 0, 0);
+        dtm_matf_multiply(&F, &Z, A, 1, 0, 0, 0);
         for (j = 0; j < n * n; j++) {
           F.data[j] = A->data[j];
         }
@@ -59,13 +59,13 @@ int main(void)
     0.7f, 0.8f, 0.9f
   };
   float work[2 * 3 * 3] = { 0 };
-  Matrixf A;
+  Dtm_matf A;
   size_t p = 15;
 
-  matrixf_init(&A, 3, 3, A_data, 1);
-  printf("\nA = \n"); matrixf_print(&A, "%9.4f ");
+  dtm_matf_init(&A, 3, 3, A_data, 1);
+  printf("\nA = \n"); dtm_matf_print(&A, "%9.4f ");
   powmi(&A, p, work);
-  printf("\nA^%zu = \n", p); matrixf_print(&A, "%9.4f ");
+  printf("\nA^%zu = \n", p); dtm_matf_print(&A, "%9.4f ");
 
   return 0;
 }

@@ -1,7 +1,7 @@
 #include "detectum.h"
 #include <stdio.h>
 
-#define at(A, i, j) matrixf_at(A, i, j)
+#define at(A, i, j) dtm_matf_at(A, i, j)
 
 static void print_complex(float* Real, float* Imag, size_t rows, size_t cols, char* format) {
 
@@ -46,19 +46,19 @@ int main(void)
   };
   float A_data[4 * m * n] = { 0 };
   float b_data[2 * m] = { 0 };
-  Matrixf A_real, A_imag, b_real, b_imag;
-  Matrixf A = { 2 * m, 2 * n, A_data };
-  Matrixf b = { 2 * m, 1, b_data };
-  Matrixf x = { 2 * n, 1, b_data };
+  Dtm_matf A_real, A_imag, b_real, b_imag;
+  Dtm_matf A = { 2 * m, 2 * n, A_data };
+  Dtm_matf b = { 2 * m, 1, b_data };
+  Dtm_matf x = { 2 * n, 1, b_data };
   size_t i, j;
 
   printf("\nA = \n"); print_complex(A_real_data, A_imag_data, m, n, "%5.0f%+.0fi\t"); 
   printf("\nb = \n"); print_complex(b_real_data, b_imag_data, m, 1, "%5.0f%+.0fi\t"); 
 
-  matrixf_init(&A_real, m, n, A_real_data, 1);
-  matrixf_init(&A_imag, m, n, A_imag_data, 1);
-  matrixf_init(&b_real, m, 1, b_real_data, 1);
-  matrixf_init(&b_imag, m, 1, b_imag_data, 1);
+  dtm_matf_init(&A_real, m, n, A_real_data, 1);
+  dtm_matf_init(&A_imag, m, n, A_imag_data, 1);
+  dtm_matf_init(&b_real, m, 1, b_real_data, 1);
+  dtm_matf_init(&b_imag, m, 1, b_imag_data, 1);
 
   for (j = 0; j < n; j++) {
     for (i = 0; i < m; i++) {
@@ -73,10 +73,10 @@ int main(void)
     at(&b, i + m, 0) = +at(&b_imag, i, 0);
   }
 
-  //printf("\nA = \n"); matrixf_print(&A, "%5.0f ");
-  //printf("\nb = \n"); matrixf_print(&b, "%5.0f ");
-  matrixf_solve_qr(&A, &b, &x);
-  //printf("\nx = \n"); matrixf_print(&x, "%9.4f ");
+  //printf("\nA = \n"); dtm_matf_print(&A, "%5.0f ");
+  //printf("\nb = \n"); dtm_matf_print(&b, "%5.0f ");
+  dtm_matf_solve_qr(&A, &b, &x);
+  //printf("\nx = \n"); dtm_matf_print(&x, "%9.4f ");
   printf("\nThe least-squares solution to the complex system A*x=b is \n");
   printf("\nx = \n"); print_complex(x.data, x.data + n, n, 1, "%9.4f%+.4fi\t"); 
 

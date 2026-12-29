@@ -4,7 +4,7 @@
 #include <float.h>
 #include <math.h>
 
-#define at(A, i, j) matrixf_at(A, i, j)
+#define at(A, i, j) dtm_matf_at(A, i, j)
 
 // This function computes the right eigenvector v of a square matrix A corresponding
 // to the eigenvalue eigval_re+eigval_im*i using the inverse iteration method. 
@@ -19,7 +19,7 @@
 // minimum length is n*n+n; otherwise, its minimum length is 4*n*n+2*n. 
 // On size mismatch or non-square matrix, the function returns -1. On success, it 
 // returns 0.
-int matrixf_get_eigenvector(Matrixf* A, Matrixf* v,
+int dtm_matf_get_eigenvector(Dtm_matf* A, Dtm_matf* v,
   float eigval_re, float eigval_im, int iter, float* work)
 {
   size_t i, j;
@@ -29,8 +29,8 @@ int matrixf_get_eigenvector(Matrixf* A, Matrixf* v,
   float nrm_inv, nrmA = normf(A->data, n * n, 1);
   float del = nrmA * FLT_MIN;
   float tol = nrmA * FLT_EPSILON;
-  Matrixf perm = { p * n, 1, work };
-  Matrixf C = { p * n, p * n, work + p * n };
+  Dtm_matf perm = { p * n, 1, work };
+  Dtm_matf C = { p * n, p * n, work + p * n };
 
   if (A->cols != n || q > 2 ||
     v->rows != n || q < p) {
@@ -65,11 +65,11 @@ int matrixf_get_eigenvector(Matrixf* A, Matrixf* v,
   }
   v->rows = p * n;
   v->cols = 1;
-  matrixf_decomp_lu(&C, &perm, 0);
+  dtm_matf_decomp_lu(&C, &perm, 0);
   for (i = 0; i < iter; i++) {
-    matrixf_permute(v, &perm, 0, 0);
-    matrixf_solve_tril(&C, v, v, 1);
-    matrixf_solve_triu(&C, v, v, 0);
+    dtm_matf_permute(v, &perm, 0, 0);
+    dtm_matf_solve_tril(&C, v, v, 1);
+    dtm_matf_solve_triu(&C, v, v, 0);
     nrm_inv = 1.0f / normf(v->data, p * n, 1);
     for (j = 0; j < p * n; j++) {
       v->data[j] *= nrm_inv;
@@ -136,15 +136,15 @@ int main(void)
   int i, k = 0;
   float eigval_re = 0, eigval_im = 0;
   float work[4 * n * n + 2 * n] = { 0 };
-  Matrixf A;
-  Matrixf T = matrixf(n, n);
-  Matrixf v = matrixf(n, 2);
+  Dtm_matf A;
+  Dtm_matf T = dtm_matf(n, n);
+  Dtm_matf v = dtm_matf(n, 2);
 
-  matrixf_init(&A, n, n, A_data, 1);
+  dtm_matf_init(&A, n, n, A_data, 1);
   for (i = 0; i < n * n; i++) T.data[i] = A_data[i];
-  matrixf_decomp_schur(&T, 0);
-  printf("\nA = [\n"); matrixf_print(&A, "%9.4f "); printf("];\n");
-  printf("\nT = [\n"); matrixf_print(&T, "%9.4f "); printf("];\n");
+  dtm_matf_decomp_schur(&T, 0);
+  printf("\nA = [\n"); dtm_matf_print(&A, "%9.4f "); printf("];\n");
+  printf("\nT = [\n"); dtm_matf_print(&T, "%9.4f "); printf("];\n");
   for (k = 0; k < n; k++) {
     eigval_re = at(&T, k, k);
     eigval_im = 0;
@@ -155,7 +155,7 @@ int main(void)
     for (i = 0; i < 2 * n; i++) {
       v.data[i] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
     }
-    matrixf_get_eigenvector(&A, &v, eigval_re, eigval_im, ITER, work);
+    dtm_matf_get_eigenvector(&A, &v, eigval_re, eigval_im, ITER, work);
     printf("\neigval(:,%d) = %0.4f%+.4fi;\neigvec(:,%d) = [\n",
       k + 1, eigval_re, eigval_im, k + 1);
     for (i = 0; i < n; i++)

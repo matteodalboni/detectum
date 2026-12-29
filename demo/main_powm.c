@@ -2,11 +2,11 @@
 #include <stdio.h>
 
 // A^p = exp(log(A^p)) = exp(p*log(A))
-static int powm(Matrixf* A, float p, float* work)
+static int powm(Dtm_matf* A, float p, float* work)
 {
   const size_t numel = A->rows * A->cols;
   size_t i;
-  int exitflag = matrixf_log(A, work);
+  int exitflag = dtm_matf_log(A, work);
 
   if (exitflag) {
     return exitflag;
@@ -15,7 +15,7 @@ static int powm(Matrixf* A, float p, float* work)
     for (i = 0; i < numel; i++) {
       A->data[i] *= p;
     }
-    return matrixf_exp(A, work);
+    return dtm_matf_exp(A, work);
   }
 }
 
@@ -39,17 +39,17 @@ int main(void)
   float work[3 * n * n + n] = { 0 };
   float A_data_copy[n * n] = { 0 };
   int i, exitflag;
-  Matrixf A;
+  Dtm_matf A;
 
-  matrixf_init(&A, n, n, A_data, 1);
-  printf("\nA = \n"); matrixf_print(&A, "%5.4g ");
+  dtm_matf_init(&A, n, n, A_data, 1);
+  printf("\nA = \n"); dtm_matf_print(&A, "%5.4g ");
   for (i = 0; i < n * n; i++) A_data_copy[i] = A_data[i];
   exitflag = powm(&A, p, work);
   if (exitflag) return exitflag;
-  printf("\nA^(%g) = \n", p); matrixf_print(&A, "%9.4f ");
+  printf("\nA^(%g) = \n", p); dtm_matf_print(&A, "%9.4f ");
   exitflag = powm(&A, 1.0f / p, work);
   if (exitflag) return exitflag;
-  printf("\nA^(%g)^(1/%g) = \n", p, p); matrixf_print(&A, "%9.4f ");
+  printf("\nA^(%g)^(1/%g) = \n", p, p); dtm_matf_print(&A, "%9.4f ");
   for (i = 0; i < n * n; i++) A_data_copy[i] -= A.data[i];
   printf("\n||A^(%g)^(1/%g) - A||_F = %g\n", p, p, normf(A_data_copy, n * n, 1));
   return 0;

@@ -17,9 +17,9 @@ int main(void)
   FILE* C_file = fopen("../C.bin", "rb");
   FILE* d_file = fopen("../d.bin", "rb");
   FILE* x_file = fopen("../x.bin", "wb");
-  Matrixf C = matrixf_dyn(m, n);
-  Matrixf d = matrixf_dyn(m, 1);
-  Matrixf x = matrixf_dyn(n, 1);
+  Dtm_matf C = dtm_matf_dyn(m, n);
+  Dtm_matf d = dtm_matf_dyn(m, 1);
+  Dtm_matf x = dtm_matf_dyn(n, 1);
 
   fread(C.data, sizeof(float), m * n, C_file); fclose(C_file);
   fread(d.data, sizeof(float), m * 1, d_file); fclose(d_file);
@@ -30,7 +30,7 @@ int main(void)
     lb[j] = 0.0f;
     ub[j] = INFINITY;
   }
-  exitflag = matrixf_solve_bvls(&C, &d, &x, lb, ub, -1, work);
+  exitflag = dtm_matf_solve_bvls(&C, &d, &x, lb, ub, -1, work);
   printf("\n exitflag = %d\n", exitflag);
   fwrite(x.data, sizeof(float), n, x_file); fclose(x_file);
   free(lb);
@@ -90,23 +90,23 @@ int main(void)
   };
 #endif
   float lb[n], ub[n], work[(m + 2) * n + (m > n ? m : n)];
-  Matrixf C, d;
-  Matrixf x = matrixf(n, 1);
+  Dtm_matf C, d;
+  Dtm_matf x = dtm_matf(n, 1);
   int j, exitflag;
 
-  matrixf_init(&C, m, n, C_data, 1);
-  matrixf_init(&d, m, 1, d_data, 1);
-  printf("\nC = \n"); matrixf_print(&C, " %12.6f");
-  printf("\nd = \n"); matrixf_print(&d, " %12.6f");
+  dtm_matf_init(&C, m, n, C_data, 1);
+  dtm_matf_init(&d, m, 1, d_data, 1);
+  printf("\nC = \n"); dtm_matf_print(&C, " %12.6f");
+  printf("\nd = \n"); dtm_matf_print(&d, " %12.6f");
   // Bounded-variable solution
   for (j = 0; j < n; j++) {
     x.data[j] = 0;
     lb[j] = -0.1f;
     ub[j] = +0.1f;
   }
-  exitflag = matrixf_solve_bvls(&C, &d, &x, lb, ub, -1, work);
+  exitflag = dtm_matf_solve_bvls(&C, &d, &x, lb, ub, -1, work);
   printf("\nBounded-variable solution");
-  printf("\nx = \n"); matrixf_print(&x, " %12.6f");
+  printf("\nx = \n"); dtm_matf_print(&x, " %12.6f");
   printf("\n exitflag = %d\n", exitflag);
   // Nonnegative solution
   for (j = 0; j < n; j++) {
@@ -114,14 +114,14 @@ int main(void)
     lb[j] = 0;
     ub[j] = INFINITY;
   }
-  exitflag = matrixf_solve_bvls(&C, &d, &x, lb, ub, -1, work);
+  exitflag = dtm_matf_solve_bvls(&C, &d, &x, lb, ub, -1, work);
   printf("\nNonnegative solution");
-  printf("\nx = \n"); matrixf_print(&x, " %12.6f");
+  printf("\nx = \n"); dtm_matf_print(&x, " %12.6f");
   printf("\n exitflag = %d\n", exitflag);
   // Unconstrained solution
-  matrixf_solve_qr(&C, &d, &x);
+  dtm_matf_solve_qr(&C, &d, &x);
   printf("\nUnconstrained solution");
-  printf("\nx = \n"); matrixf_print(&x, " %12.6f");
+  printf("\nx = \n"); dtm_matf_print(&x, " %12.6f");
   return 0;
 }
 

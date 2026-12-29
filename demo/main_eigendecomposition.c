@@ -5,9 +5,9 @@
 #include <stdio.h>
 #include <math.h>
 
-#define at(A, i, j) matrixf_at(A, i, j)
+#define at(A, i, j) dtm_matf_at(A, i, j)
 
-static void print_complex_eigenvec_matrix(Matrixf* T, Matrixf* V,
+static void print_complex_eigenvec_matrix(Dtm_matf* T, Dtm_matf* V,
   const char* format_real, const char* format_cplx)
 {
   size_t i, j;
@@ -28,7 +28,7 @@ static void print_complex_eigenvec_matrix(Matrixf* T, Matrixf* V,
   }
 }
 
-static void print_complex_eigenval_matrix(Matrixf* T_blkdiag,
+static void print_complex_eigenval_matrix(Dtm_matf* T_blkdiag,
   const char* format_real, const char* format_cplx)
 {
   size_t i, j;
@@ -61,7 +61,7 @@ static void print_complex_eigenval_matrix(Matrixf* T_blkdiag,
   }
 }
 
-static void get_eigenval_matrix(Matrixf* T)
+static void get_eigenval_matrix(Dtm_matf* T)
 {
   size_t i, j;
   const size_t n = T->rows;
@@ -91,13 +91,13 @@ int main(void)
   const char format_c[] = " %10.4f%+.4fi";
   int i = 0, j = 0, n, exitflag;
   float* work, a = 0, b = 0;
-  Matrixf A, U, V, W;
+  Dtm_matf A, U, V, W;
   FILE* file = 0; // freopen("../output.m", "w", stdout);
 
   switch (test) {
   case 0:
     n = 10;
-    A = (Matrixf)matrixf_dyn(n, n);
+    A = (Dtm_matf)dtm_matf_dyn(n, n);
     for (j = 0; j < n; j++) {
       for (i = 0; i < n; i++) {
         at(&A, i, j) = i == j ? -3.0f : 0.0f;
@@ -106,11 +106,11 @@ int main(void)
         }
       }
     }
-    //matrixf_transpose(&A);
+    //dtm_matf_transpose(&A);
     break;
   case 1:
     n = 8;
-    A = (Matrixf)matrixf_dyn(n, n);
+    A = (Dtm_matf)dtm_matf_dyn(n, n);
     srand(1992);
     for (i = 0; i < n * n; i++) {
       A.data[i] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
@@ -118,14 +118,14 @@ int main(void)
     break;
   case 2:
     n = 3;
-    A = (Matrixf)matrixf_dyn(n, n);
+    A = (Dtm_matf)dtm_matf_dyn(n, n);
     at(&A, 0, 0) = 1; at(&A, 0, 1) = 1; at(&A, 0, 2) = 1;
     at(&A, 1, 0) = 0; at(&A, 1, 1) = 1; at(&A, 1, 2) = 0;
     at(&A, 2, 0) = 0; at(&A, 2, 1) = 0; at(&A, 2, 2) = 1;
     break;
   case 3:
     n = 8;
-    A = (Matrixf)matrixf_dyn(n, n);
+    A = (Dtm_matf)dtm_matf_dyn(n, n);
     a = 3;
     b = -10;
     at(&A, 0, 0) = +a; at(&A, 0, 1) = -b; at(&A, 0, 2) = +1; at(&A, 0, 3) = +0;
@@ -138,18 +138,18 @@ int main(void)
     at(&A, 7, 4) = +0; at(&A, 7, 5) = +0; at(&A, 7, 6) = +b; at(&A, 7, 7) = +a;
     break;
   }
-  printf("\nA = [\n"); matrixf_print(&A, format_r); printf("];\n");
-  U = (Matrixf)matrixf_dyn(n, n);
-  V = (Matrixf)matrixf_dyn(n, n);
-  W = (Matrixf)matrixf_dyn(n, n);
-  matrixf_decomp_schur(&A, &U);
-  printf("\nT = [\n"); matrixf_print(&A, format_r); printf("];\n");
-  printf("\nU = [\n"); matrixf_print(&U, format_r); printf("];\n");
+  printf("\nA = [\n"); dtm_matf_print(&A, format_r); printf("];\n");
+  U = (Dtm_matf)dtm_matf_dyn(n, n);
+  V = (Dtm_matf)dtm_matf_dyn(n, n);
+  W = (Dtm_matf)dtm_matf_dyn(n, n);
+  dtm_matf_decomp_schur(&A, &U);
+  printf("\nT = [\n"); dtm_matf_print(&A, format_r); printf("];\n");
+  printf("\nU = [\n"); dtm_matf_print(&U, format_r); printf("];\n");
   work = malloc(sizeof(float) * ((size_t)4 * n * n + (size_t)2 * n));
-  exitflag = matrixf_get_eigenvectors(&A, &U, &V, &W, pseudo, work);
+  exitflag = dtm_matf_get_eigenvectors(&A, &U, &V, &W, pseudo, work);
   if (pseudo) {
-    printf("\nV = [\n"); matrixf_print(&V, format_r); printf("];\n");
-    printf("\nW = [\n"); matrixf_print(&W, format_r); printf("];\n");
+    printf("\nV = [\n"); dtm_matf_print(&V, format_r); printf("];\n");
+    printf("\nW = [\n"); dtm_matf_print(&W, format_r); printf("];\n");
   }
   else {
     printf("\nV = [\n"); print_complex_eigenvec_matrix(&A, &V, format_r, format_c); printf("];\n");
@@ -157,7 +157,7 @@ int main(void)
   }
   get_eigenval_matrix(&A);
   if (pseudo) {
-    printf("\nD = [\n"); matrixf_print(&A, format_r); printf("];\n");
+    printf("\nD = [\n"); dtm_matf_print(&A, format_r); printf("];\n");
   }
   else {
     printf("\nD = [\n"); print_complex_eigenval_matrix(&A, format_r, format_c); printf("];\n");

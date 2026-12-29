@@ -15,21 +15,21 @@ int main(void)
   };
   float work[n];
   size_t i;
-  Matrixf U = matrixf(m, n);
-  Matrixf V = matrixf(n, n);
-  Matrixf A_copy = matrixf(m, n);
-  Matrixf A;
+  Dtm_matf U = dtm_matf(m, n);
+  Dtm_matf V = dtm_matf(n, n);
+  Dtm_matf A_copy = dtm_matf(m, n);
+  Dtm_matf A;
 
-  matrixf_init(&A, m, n, A_data, 1);
+  dtm_matf_init(&A, m, n, A_data, 1);
   for (i = 0; i < m * n; i++) A_copy.data[i] = A_data[i];
-  printf("A =\n"); matrixf_print(&A, "%9.4f");
-  matrixf_decomp_svd(&A, &U, &V);
-  matrixf_multiply_inplace(&U, 0, &V, 0, 1, work); // U <-- U*V'
-  matrixf_multiply_inplace(&A, &V, &V, 0, 1, work); // A <-- V*A*V'
+  printf("A =\n"); dtm_matf_print(&A, "%9.4f");
+  dtm_matf_decomp_svd(&A, &U, &V);
+  dtm_matf_multiply_inplace(&U, 0, &V, 0, 1, work); // U <-- U*V'
+  dtm_matf_multiply_inplace(&A, &V, &V, 0, 1, work); // A <-- V*A*V'
   printf("\nThe polar decomposition of A is U*P, where\n");
-  printf("\nU =\n"); matrixf_print(&U, "%9.4f");
-  printf("\nP =\n"); matrixf_print(&A, "%9.4f");
-  matrixf_multiply(&U, &A, &A_copy, 1.0f, -1.0f, 0, 0);
+  printf("\nU =\n"); dtm_matf_print(&U, "%9.4f");
+  printf("\nP =\n"); dtm_matf_print(&A, "%9.4f");
+  dtm_matf_multiply(&U, &A, &A_copy, 1.0f, -1.0f, 0, 0);
   printf("\n||U*P - A||_F = %g\n", normf(A_copy.data, m * n, 1));
 
   return 0;

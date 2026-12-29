@@ -2,7 +2,7 @@
 #include <limits.h>
 #include <float.h>
 #include <math.h>
-#ifndef MATRIXF_PRINT_DISABLE
+#ifndef DTM_MATF_PRINT_DISABLE
 #include <stdio.h>
 #endif
 
@@ -15,47 +15,47 @@
 #ifndef HOUSEF_TOL
 #define HOUSEF_TOL (1e-6f)
 #endif
-#ifndef MATRIXF_TRANSPOSE_MIN_GCD
-#define MATRIXF_TRANSPOSE_MIN_GCD (8)
+#ifndef DTM_MATF_TRANSPOSE_MIN_GCD
+#define DTM_MATF_TRANSPOSE_MIN_GCD (8)
 #endif
-#ifndef MATRIXF_DECOMP_SVD_MAX_ITER
-#define MATRIXF_DECOMP_SVD_MAX_ITER (100 * (int)n)
+#ifndef DTM_MATF_DECOMP_SVD_MAX_ITER
+#define DTM_MATF_DECOMP_SVD_MAX_ITER (100 * (int)n)
 #endif
-#ifndef MATRIXF_DECOMP_SVD_TOL
-#define MATRIXF_DECOMP_SVD_TOL (1e-6f)
+#ifndef DTM_MATF_DECOMP_SVD_TOL
+#define DTM_MATF_DECOMP_SVD_TOL (1e-6f)
 #endif
-#ifndef MATRIXF_DECOMP_SVD_JACOBI_MAX_ITER
-#define MATRIXF_DECOMP_SVD_JACOBI_MAX_ITER (10 * (int)n)
+#ifndef DTM_MATF_DECOMP_SVD_JACOBI_MAX_ITER
+#define DTM_MATF_DECOMP_SVD_JACOBI_MAX_ITER (10 * (int)n)
 #endif
-#ifndef MATRIXF_DECOMP_SVD_JACOBI_TOL
-#define MATRIXF_DECOMP_SVD_JACOBI_TOL (1e-6f)
+#ifndef DTM_MATF_DECOMP_SVD_JACOBI_TOL
+#define DTM_MATF_DECOMP_SVD_JACOBI_TOL (1e-6f)
 #endif
-#ifndef MATRIXF_DECOMP_SCHUR_SYMM_MAX_ITER
-#define MATRIXF_DECOMP_SCHUR_SYMM_MAX_ITER (100 * (int)n)
+#ifndef DTM_MATF_DECOMP_SCHUR_SYMM_MAX_ITER
+#define DTM_MATF_DECOMP_SCHUR_SYMM_MAX_ITER (100 * (int)n)
 #endif
-#ifndef MATRIXF_DECOMP_SCHUR_SYMM_TOL
-#define MATRIXF_DECOMP_SCHUR_SYMM_TOL (1e-6f)
+#ifndef DTM_MATF_DECOMP_SCHUR_SYMM_TOL
+#define DTM_MATF_DECOMP_SCHUR_SYMM_TOL (1e-6f)
 #endif
-#ifndef MATRIXF_DECOMP_SCHUR_MAX_ITER
-#define MATRIXF_DECOMP_SCHUR_MAX_ITER (100 * (int)n)
+#ifndef DTM_MATF_DECOMP_SCHUR_MAX_ITER
+#define DTM_MATF_DECOMP_SCHUR_MAX_ITER (100 * (int)n)
 #endif
-#ifndef MATRIXF_DECOMP_SCHUR_TOL
-#define MATRIXF_DECOMP_SCHUR_TOL (1e-6f)
+#ifndef DTM_MATF_DECOMP_SCHUR_TOL
+#define DTM_MATF_DECOMP_SCHUR_TOL (1e-6f)
 #endif
-#ifndef MATRIXF_DECOMP_SCHUR_AD_HOC_SHIFT_COUNT
-#define MATRIXF_DECOMP_SCHUR_AD_HOC_SHIFT_COUNT (5)
+#ifndef DTM_MATF_DECOMP_SCHUR_AD_HOC_SHIFT_COUNT
+#define DTM_MATF_DECOMP_SCHUR_AD_HOC_SHIFT_COUNT (5)
 #endif
-#ifndef MATRIXF_EXP_PADE_ORDER
-#define MATRIXF_EXP_PADE_ORDER (4)
+#ifndef DTM_MATF_EXP_PADE_ORDER
+#define DTM_MATF_EXP_PADE_ORDER (4)
 #endif
-#ifndef MATRIXF_LOG_ISS_THR
-#define MATRIXF_LOG_ISS_THR (0.5f)
+#ifndef DTM_MATF_LOG_ISS_THR
+#define DTM_MATF_LOG_ISS_THR (0.5f)
 #endif
-#ifndef MATRIXF_LOG_NTERMS
-#define MATRIXF_LOG_NTERMS (5)
+#ifndef DTM_MATF_LOG_NTERMS
+#define DTM_MATF_LOG_NTERMS (5)
 #endif
 
-#define at(A, i, j) matrixf_at(A, i, j)
+#define at(A, i, j) dtm_matf_at(A, i, j)
 
 float epsf(float x)
 {
@@ -150,7 +150,7 @@ float housef(float* x, size_t len, size_t step)
 
 // Householder transformation X(imin:imax,jmin:jmax) = H*X(imin:imax,jmin:jmax),
 // where H = I - beta*v*v' and v(0) = 1. step is the increment of v.
-static void housef_lmul(Matrixf* X, const float* v, float beta,
+static void housef_lmul(Dtm_matf* X, const float* v, float beta,
   size_t imin, size_t imax, size_t jmin, size_t jmax, size_t step)
 {
   size_t i, j;
@@ -172,7 +172,7 @@ static void housef_lmul(Matrixf* X, const float* v, float beta,
 
 // Householder transformation X(imin:imax,jmin:jmax) = X(imin:imax,jmin:jmax)*H,
 // where H = I - beta*v*v' and v(0) = 1. step is the increment of v.
-static void housef_rmul(Matrixf* X, const float* v, float beta,
+static void housef_rmul(Dtm_matf* X, const float* v, float beta,
   size_t imin, size_t imax, size_t jmin, size_t jmax, size_t step)
 {
   size_t i, j;
@@ -192,13 +192,13 @@ static void housef_rmul(Matrixf* X, const float* v, float beta,
   }
 }
 
-void matrixf_init(Matrixf* A, size_t rows, size_t cols, float* data, int ordmem)
+void dtm_matf_init(Dtm_matf* A, size_t rows, size_t cols, float* data, int ordmem)
 {
   A->data = data;
   if (ordmem) {
     A->rows = cols;
     A->cols = rows;
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
   }
   else {
     A->rows = rows;
@@ -206,9 +206,9 @@ void matrixf_init(Matrixf* A, size_t rows, size_t cols, float* data, int ordmem)
   }
 }
 
-void matrixf_print(Matrixf* A, const char* format)
+void dtm_matf_print(Dtm_matf* A, const char* format)
 {
-#ifndef MATRIXF_PRINT_DISABLE
+#ifndef DTM_MATF_PRINT_DISABLE
   size_t i, j;
 
   for (i = 0; i < A->rows; i++) {
@@ -223,7 +223,7 @@ void matrixf_print(Matrixf* A, const char* format)
 #endif
 }
 
-int matrixf_permute(Matrixf* A, Matrixf* perm, int reverse, int transP)
+int dtm_matf_permute(Dtm_matf* A, Dtm_matf* perm, int reverse, int transP)
 {
   size_t i, j, k, q;
   const size_t len = perm->rows * perm->cols;
@@ -257,7 +257,7 @@ int matrixf_permute(Matrixf* A, Matrixf* perm, int reverse, int transP)
     }
   }
   if (perm->cols == 1) {
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
   }
   q = A->rows;
   for (i = 0; i < len - 1; i++) {
@@ -276,12 +276,12 @@ int matrixf_permute(Matrixf* A, Matrixf* perm, int reverse, int transP)
     }
   }
   if (perm->cols == 1) {
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
   }
   return 0;
 }
 
-// Blocked variant of matrixf_transpose. 
+// Blocked variant of dtm_matf_transpose. 
 // Developed in collaboration with Claude, Anthropic.
 static void transpose_blocks(float* d, size_t m, size_t n, size_t g)
 {
@@ -329,14 +329,14 @@ static void transpose_blocks(float* d, size_t m, size_t n, size_t g)
   }
 }
 
-void matrixf_transpose(Matrixf* A)
+void dtm_matf_transpose(Dtm_matf* A)
 {
   size_t i, j, g, h;
   float t, * d = A->data;
   const size_t m = A->rows;
   const size_t n = A->cols;
   const size_t ns = m * n - 1;
-  const size_t gmin = MATRIXF_TRANSPOSE_MIN_GCD;
+  const size_t gmin = DTM_MATF_TRANSPOSE_MIN_GCD;
 
   if (m == n) {
     for (j = 0; j < n - 1; j++) {
@@ -375,7 +375,7 @@ void matrixf_transpose(Matrixf* A)
   A->cols = m;
 }
 
-int matrixf_decomp_chol(Matrixf* A)
+int dtm_matf_decomp_chol(Dtm_matf* A)
 {
   size_t i, j, k;
   const size_t n = A->rows;
@@ -407,7 +407,7 @@ int matrixf_decomp_chol(Matrixf* A)
   return 0;
 }
 
-int matrixf_decomp_ltl(Matrixf* A)
+int dtm_matf_decomp_ltl(Dtm_matf* A)
 {
   size_t i, j, jp, k;
   const size_t n = A->rows;
@@ -508,7 +508,7 @@ int matrixf_decomp_ltl(Matrixf* A)
   return 0;
 }
 
-int matrixf_decomp_lu(Matrixf* A, Matrixf* perm, Matrixf* B)
+int dtm_matf_decomp_lu(Dtm_matf* A, Dtm_matf* perm, Dtm_matf* B)
 {
   size_t i, j, k;
   const size_t n = A->rows;
@@ -529,9 +529,9 @@ int matrixf_decomp_lu(Matrixf* A, Matrixf* perm, Matrixf* B)
   if (B && B->rows != n) {
     return -1;
   }
-  matrixf_transpose(A);
+  dtm_matf_transpose(A);
   if (B) {
-    matrixf_transpose(B);
+    dtm_matf_transpose(B);
   }
   for (i = 0; i < n - 1; i++) {
     k = j = i;
@@ -577,14 +577,14 @@ int matrixf_decomp_lu(Matrixf* A, Matrixf* perm, Matrixf* B)
       }
     }
   }
-  matrixf_transpose(A);
+  dtm_matf_transpose(A);
   if (B) {
-    matrixf_transpose(B);
+    dtm_matf_transpose(B);
   }
   return 0;
 }
 
-int matrixf_decomp_lu_banded(Matrixf* A, size_t ubw)
+int dtm_matf_decomp_lu_banded(Dtm_matf* A, size_t ubw)
 {
   size_t i, j, p;
   const size_t n = A->rows;
@@ -615,7 +615,7 @@ int matrixf_decomp_lu_banded(Matrixf* A, size_t ubw)
   return 0;
 }
 
-int matrixf_unpack_lu_banded(Matrixf* A, Matrixf* B)
+int dtm_matf_unpack_lu_banded(Dtm_matf* A, Dtm_matf* B)
 {
   size_t i, j;
   const size_t n = A->rows;
@@ -640,7 +640,7 @@ int matrixf_unpack_lu_banded(Matrixf* A, Matrixf* B)
   return 0;
 }
 
-int matrixf_decomp_qr(Matrixf* A, Matrixf* Q, Matrixf* perm, Matrixf* B)
+int dtm_matf_decomp_qr(Dtm_matf* A, Dtm_matf* Q, Dtm_matf* perm, Dtm_matf* B)
 {
   size_t i, jm = 0, j = 0, k = 0, q = 0;
   const size_t m = A->rows;
@@ -648,7 +648,7 @@ int matrixf_decomp_qr(Matrixf* A, Matrixf* Q, Matrixf* perm, Matrixf* B)
   const size_t kend = m < n ? m : n;
   float beta, t, c, cm, * v;
   float* Ak, * Aj, * Ajm;
-  Matrixf A_econ = { n, n, A->data };
+  Dtm_matf A_econ = { n, n, A->data };
 
   if (Q) {
     if (Q->rows != m || (Q->cols != m && Q->cols != n)
@@ -710,7 +710,7 @@ int matrixf_decomp_qr(Matrixf* A, Matrixf* Q, Matrixf* perm, Matrixf* B)
         Q->data[k] = (float)(i == j);
       }
     }
-    matrixf_unpack_house(A, Q, 0, 0);
+    dtm_matf_unpack_house(A, Q, 0, 0);
     if (q < m) {
       for (j = 0; j < n; j++) {
         for (i = 0; i < n; i++) {
@@ -730,7 +730,7 @@ int matrixf_decomp_qr(Matrixf* A, Matrixf* Q, Matrixf* perm, Matrixf* B)
   return 0;
 }
 
-int matrixf_unpack_house(Matrixf* A, Matrixf* B, size_t s, int fwd)
+int dtm_matf_unpack_house(Dtm_matf* A, Dtm_matf* B, size_t s, int fwd)
 {
   size_t i, j, k;
   const size_t m = A->rows;
@@ -757,7 +757,7 @@ int matrixf_unpack_house(Matrixf* A, Matrixf* B, size_t s, int fwd)
   return 0;
 }
 
-int matrixf_decomp_bidiag(Matrixf* A, Matrixf* U, Matrixf* V)
+int dtm_matf_decomp_bidiag(Dtm_matf* A, Dtm_matf* U, Dtm_matf* V)
 {
   size_t i, j, k, q = A->rows;
   int f;
@@ -765,12 +765,12 @@ int matrixf_decomp_bidiag(Matrixf* A, Matrixf* U, Matrixf* V)
   const size_t n = A->cols;
   const size_t kend = m < n + 1 ? m - 1 : n;
   float beta, * v;
-  Matrixf A_econ = { n, n, A->data };
+  Dtm_matf A_econ = { n, n, A->data };
 
   if (m < n) {
-    matrixf_transpose(A);
-    f = matrixf_decomp_bidiag(A, V, U);
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
+    f = dtm_matf_decomp_bidiag(A, V, U);
+    dtm_matf_transpose(A);
     return f;
   }
   if ((U && (U->rows != m || (U->cols != m && U->cols != n)))
@@ -794,7 +794,7 @@ int matrixf_decomp_bidiag(Matrixf* A, Matrixf* U, Matrixf* V)
         U->data[k] = (float)(i == j);
       }
     }
-    matrixf_unpack_house(A, U, 0, 0);
+    dtm_matf_unpack_house(A, U, 0, 0);
     if (q < m) {
       for (j = 0; j < n; j++) {
         for (i = 0; i < n; i++) {
@@ -812,33 +812,33 @@ int matrixf_decomp_bidiag(Matrixf* A, Matrixf* U, Matrixf* V)
     }
   }
   if (V) {
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
     for (j = k = 0; j < n; j++) {
       for (i = 0; i < n; i++, k++) {
         V->data[k] = (float)(i == j);
       }
     }
     if (n > 1) {
-      matrixf_unpack_house(A, V, 1, 0);
+      dtm_matf_unpack_house(A, V, 1, 0);
     }
     for (j = 0; j < A->cols; j++) {
       for (i = j + 2; i < A->rows; i++) {
         at(A, i, j) = 0;
       }
     }
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
   }
   return 0;
 }
 
-int matrixf_decomp_cod(Matrixf* A, Matrixf* U, Matrixf* V, Matrixf* perm, float tol)
+int dtm_matf_decomp_cod(Dtm_matf* A, Dtm_matf* U, Dtm_matf* V, Dtm_matf* perm, float tol)
 {
   size_t i, j, rank = 0;
   const size_t m = A->rows;
   const size_t n = A->cols;
   const size_t p = m < n ? m : n;
 
-  if (matrixf_decomp_qr(A, U, perm, 0)) {
+  if (dtm_matf_decomp_qr(A, U, perm, 0)) {
     return -1;
   }
   if (!U) {
@@ -854,37 +854,37 @@ int matrixf_decomp_cod(Matrixf* A, Matrixf* U, Matrixf* V, Matrixf* perm, float 
   while (rank < p && fabsf(at(A, rank, rank)) > tol) {
     rank++;
   }
-  matrixf_transpose(A);
+  dtm_matf_transpose(A);
   A->cols = rank;
-  if (matrixf_decomp_qr(A, V, 0, 0)) {
+  if (dtm_matf_decomp_qr(A, V, 0, 0)) {
     return -1;
   }
   A->cols = U ? U->cols : m;
-  matrixf_transpose(A);
+  dtm_matf_transpose(A);
   return (int)rank;
 }
 
-int matrixf_decomp_svd(Matrixf* A, Matrixf* U, Matrixf* V)
+int dtm_matf_decomp_svd(Dtm_matf* A, Dtm_matf* U, Dtm_matf* V)
 {
   const size_t m = A->rows;
   const size_t n = A->cols;
   size_t i, j, k, q, r = n - 1;
   int f, iter = 0;
-  const int max_iter = MATRIXF_DECOMP_SVD_MAX_ITER;
-  const float tol = MATRIXF_DECOMP_SVD_TOL;
+  const int max_iter = DTM_MATF_DECOMP_SVD_MAX_ITER;
+  const float tol = DTM_MATF_DECOMP_SVD_TOL;
   float small, nrm1, tmp, cosine, sine, a, b;
   float c00, c01, c11, y, z, mu;
   float* s = A->data, * p = 0;
   float* Xi, * Xj, * Xj1, * Xr;
-  Matrixf perm = { 1, n, p };
+  Dtm_matf perm = { 1, n, p };
 
   if (m < n) {
-    matrixf_transpose(A);
-    f = matrixf_decomp_svd(A, V, U);
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
+    f = dtm_matf_decomp_svd(A, V, U);
+    dtm_matf_transpose(A);
     return f;
   }
-  if (matrixf_decomp_bidiag(A, U, V)) {
+  if (dtm_matf_decomp_bidiag(A, U, V)) {
     return -1;
   }
   q = A->rows;
@@ -1066,11 +1066,11 @@ int matrixf_decomp_svd(Matrixf* A, Matrixf* U, Matrixf* V)
     if (U) {
       k = U->cols;
       U->cols = n;
-      matrixf_permute(U, &perm, 0, 0);
+      dtm_matf_permute(U, &perm, 0, 0);
       U->cols = k;
     }
     if (V) {
-      matrixf_permute(V, &perm, 0, 0);
+      dtm_matf_permute(V, &perm, 0, 0);
     }
     p[0] = 0;
     for (j = 1; j < n; j++) {
@@ -1082,7 +1082,7 @@ int matrixf_decomp_svd(Matrixf* A, Matrixf* U, Matrixf* V)
   return iter == max_iter ? -2 : iter;
 }
 
-int matrixf_decomp_svd_jacobi(Matrixf* A, Matrixf* U, Matrixf* V)
+int dtm_matf_decomp_svd_jacobi(Dtm_matf* A, Dtm_matf* U, Dtm_matf* V)
 {
   size_t i, j, k, count = 1;
   int f, iter = 0, sorted, orthog;
@@ -1090,13 +1090,13 @@ int matrixf_decomp_svd_jacobi(Matrixf* A, Matrixf* U, Matrixf* V)
   float* Xj, * Xk;
   const size_t m = A->rows;
   const size_t n = A->cols;
-  const int max_iter = MATRIXF_DECOMP_SVD_JACOBI_MAX_ITER;
-  const float tol = MATRIXF_DECOMP_SVD_JACOBI_TOL;
+  const int max_iter = DTM_MATF_DECOMP_SVD_JACOBI_MAX_ITER;
+  const float tol = DTM_MATF_DECOMP_SVD_JACOBI_TOL;
 
   if (m < n) {
-    matrixf_transpose(A);
-    f = matrixf_decomp_svd_jacobi(A, V, U);
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
+    f = dtm_matf_decomp_svd_jacobi(A, V, U);
+    dtm_matf_transpose(A);
     return f;
   }
   if (U) {
@@ -1168,7 +1168,7 @@ int matrixf_decomp_svd_jacobi(Matrixf* A, Matrixf* U, Matrixf* V)
     iter++;
   }
   if (U) {
-    matrixf_decomp_qr(A, U, 0, 0);
+    dtm_matf_decomp_qr(A, U, 0, 0);
     for (j = 0; j < n; j++) {
       if (at(A, j, j) < 0) {
         at(A, j, j) *= -1.0f;
@@ -1184,7 +1184,7 @@ int matrixf_decomp_svd_jacobi(Matrixf* A, Matrixf* U, Matrixf* V)
   return iter == max_iter ? -2 : iter;
 }
 
-int matrixf_decomp_hess(Matrixf* A, Matrixf* P)
+int dtm_matf_decomp_hess(Dtm_matf* A, Dtm_matf* P)
 {
   size_t i, j, k;
   const size_t n = A->rows;
@@ -1206,7 +1206,7 @@ int matrixf_decomp_hess(Matrixf* A, Matrixf* P)
       }
     }
     if (n > 1) {
-      matrixf_unpack_house(A, P, 1, 0);
+      dtm_matf_unpack_house(A, P, 1, 0);
     }
     for (j = 0; j < n; j++) {
       for (i = j + 2; i < n; i++) {
@@ -1217,17 +1217,17 @@ int matrixf_decomp_hess(Matrixf* A, Matrixf* P)
   return 0;
 }
 
-int matrixf_decomp_schur_symm(Matrixf* A, Matrixf* U)
+int dtm_matf_decomp_schur_symm(Dtm_matf* A, Dtm_matf* U)
 {
   const size_t n = A->rows;
   size_t i, j, k, imin, imax, q, m = n - 1;
   int iter = 0;
-  const int max_iter = MATRIXF_DECOMP_SCHUR_SYMM_MAX_ITER;
-  const float tol = MATRIXF_DECOMP_SCHUR_SYMM_TOL;
+  const int max_iter = DTM_MATF_DECOMP_SCHUR_SYMM_MAX_ITER;
+  const float tol = DTM_MATF_DECOMP_SCHUR_SYMM_TOL;
   float a, b, d, f, g, x, y, cosine, sine;
   float* Uk, * Uk1;
 
-  if (matrixf_decomp_hess(A, U)) {
+  if (dtm_matf_decomp_hess(A, U)) {
     return -1;
   }
   if (!U) {
@@ -1299,20 +1299,20 @@ int matrixf_decomp_schur_symm(Matrixf* A, Matrixf* U)
   return iter == max_iter ? -2 : iter;
 }
 
-int matrixf_decomp_schur(Matrixf* A, Matrixf* U)
+int dtm_matf_decomp_schur(Dtm_matf* A, Dtm_matf* U)
 {
   const size_t n = A->rows;
   size_t i, j, k, q, m = n - 1;
   int iter = 0, ad_hoc_shift;
-  const int max_iter = MATRIXF_DECOMP_SCHUR_MAX_ITER;
-  const int ahsc = MATRIXF_DECOMP_SCHUR_AD_HOC_SHIFT_COUNT;
-  const float tol = MATRIXF_DECOMP_SCHUR_TOL;
+  const int max_iter = DTM_MATF_DECOMP_SCHUR_MAX_ITER;
+  const int ahsc = DTM_MATF_DECOMP_SCHUR_AD_HOC_SHIFT_COUNT;
+  const float tol = DTM_MATF_DECOMP_SCHUR_TOL;
   const float eps = FLT_EPSILON;
   float r, s, t, x, y, z, mu, beta, v[3] = { 1, 0, 0 };
   float sine, cosine, a, b;
   float* Xk, * Xk1;
 
-  if (matrixf_decomp_hess(A, U)) {
+  if (dtm_matf_decomp_hess(A, U)) {
     return -1;
   }
   if (!U) {
@@ -1323,7 +1323,7 @@ int matrixf_decomp_schur(Matrixf* A, Matrixf* U)
     }
   }
   else {
-    matrixf_transpose(U);
+    dtm_matf_transpose(U);
   }
   while (m > 1 && iter < max_iter) {
     while (m > 1 && (at(A, m, m - 1) == 0 || at(A, m - 1, m - 2) == 0)) {
@@ -1408,7 +1408,7 @@ int matrixf_decomp_schur(Matrixf* A, Matrixf* U)
     }
   }
   if (U) {
-    matrixf_transpose(U);
+    dtm_matf_transpose(U);
   }
   // Trangularize all 2-by-2 diagonal blocks in A that have real eigenvalues,
   // and transform the blocks with complex eigenvalues so that the real part
@@ -1480,7 +1480,7 @@ int matrixf_decomp_schur(Matrixf* A, Matrixf* U)
   return iter == max_iter ? -2 : iter;
 }
 
-static inline float solve_eigvec(Matrixf* A, Matrixf* b,
+static inline float solve_eigvec(Dtm_matf* A, Dtm_matf* b,
   float eigval_re, float eigval_im)
 {
   size_t i, j;
@@ -1515,7 +1515,7 @@ static inline float solve_eigvec(Matrixf* A, Matrixf* b,
     for (i = 0; i < n; i++) {
       b->data[i] *= scale_inv;
     }
-    matrixf_decomp_lu(A, 0, b);
+    dtm_matf_decomp_lu(A, 0, b);
     for (i = 1; i < n; i++) {
       for (j = 0; j < i; j++) {
         b0[i] -= at(A, i, j) * b0[j];
@@ -1543,13 +1543,13 @@ static inline float solve_eigvec(Matrixf* A, Matrixf* b,
   return scale_out;
 }
 
-int matrixf_get_eigenvectors(Matrixf* T, Matrixf* U,
-  Matrixf* V, Matrixf* W, int pseudo, float* work)
+int dtm_matf_get_eigenvectors(Dtm_matf* T, Dtm_matf* U,
+  Dtm_matf* V, Dtm_matf* W, int pseudo, float* work)
 {
   size_t i, j, k, h;
   const size_t n = T->rows;
   float nrm_inv, eigval_re, eigval_im, g, s;
-  Matrixf C = { 0, 0, work }, d = { 0, 1, 0 };
+  Dtm_matf C = { 0, 0, work }, d = { 0, 1, 0 };
 
   if (V) {
     if (V->rows != n || V->cols != n) {
@@ -1757,15 +1757,15 @@ int matrixf_get_eigenvectors(Matrixf* T, Matrixf* U,
     }
   }
   if (V) {
-    matrixf_multiply_inplace(V, U, 0, 0, 0, work);
+    dtm_matf_multiply_inplace(V, U, 0, 0, 0, work);
   }
   if (W) {
-    matrixf_multiply_inplace(W, U, 0, 0, 0, work);
+    dtm_matf_multiply_inplace(W, U, 0, 0, 0, work);
   }
   return 0;
 }
 
-int matrixf_solve_tril(Matrixf* L, Matrixf* B, Matrixf* X, int unitri)
+int dtm_matf_solve_tril(Dtm_matf* L, Dtm_matf* B, Dtm_matf* X, int unitri)
 {
   size_t i, j, k;
   const size_t m = L->rows;
@@ -1792,7 +1792,7 @@ int matrixf_solve_tril(Matrixf* L, Matrixf* B, Matrixf* X, int unitri)
       }
     }
   }
-  matrixf_transpose(X);
+  dtm_matf_transpose(X);
   for (i = 0; i < q; i++) {
     Bi = &at(X, 0, i);
     for (j = 0; j < i; j++) {
@@ -1812,11 +1812,11 @@ int matrixf_solve_tril(Matrixf* L, Matrixf* B, Matrixf* X, int unitri)
       }
     }
   }
-  matrixf_transpose(X);
+  dtm_matf_transpose(X);
   return 0;
 }
 
-int matrixf_solve_triu(Matrixf* U, Matrixf* B, Matrixf* X, int unitri)
+int dtm_matf_solve_triu(Dtm_matf* U, Dtm_matf* B, Dtm_matf* X, int unitri)
 {
   size_t i, j, k;
   const size_t m = U->rows;
@@ -1843,7 +1843,7 @@ int matrixf_solve_triu(Matrixf* U, Matrixf* B, Matrixf* X, int unitri)
       }
     }
   }
-  matrixf_transpose(X);
+  dtm_matf_transpose(X);
   for (i = q; i-- > 0;) {
     Bi = &at(X, 0, i);
     for (j = i + 1; j < q; j++) {
@@ -1863,11 +1863,11 @@ int matrixf_solve_triu(Matrixf* U, Matrixf* B, Matrixf* X, int unitri)
       }
     }
   }
-  matrixf_transpose(X);
+  dtm_matf_transpose(X);
   return 0;
 }
 
-int matrixf_solve_chol(Matrixf* A, Matrixf* B)
+int dtm_matf_solve_chol(Dtm_matf* A, Dtm_matf* B)
 {
   size_t i, j, k;
   int f;
@@ -1879,11 +1879,11 @@ int matrixf_solve_chol(Matrixf* A, Matrixf* B)
   if (B->rows != n) {
     return -1;
   }
-  f = matrixf_decomp_chol(A);
+  f = dtm_matf_decomp_chol(A);
   if (f) {
     return f;
   }
-  matrixf_transpose(B);
+  dtm_matf_transpose(B);
   for (i = 0; i < n; i++) {
     Bi = &at(B, 0, i);
     for (j = 0; j < i; j++) {
@@ -1912,11 +1912,11 @@ int matrixf_solve_chol(Matrixf* A, Matrixf* B)
       Bi[k] /= aii;
     }
   }
-  matrixf_transpose(B);
+  dtm_matf_transpose(B);
   return 0;
 }
 
-int matrixf_solve_lu(Matrixf* A, Matrixf* B)
+int dtm_matf_solve_lu(Dtm_matf* A, Dtm_matf* B)
 {
   size_t i, j, k;
   const size_t n = A->rows;
@@ -1924,10 +1924,10 @@ int matrixf_solve_lu(Matrixf* A, Matrixf* B)
   float aij, aii;
   float* Bi, * Bj;
 
-  if (matrixf_decomp_lu(A, 0, B)) {
+  if (dtm_matf_decomp_lu(A, 0, B)) {
     return -1;
   }
-  matrixf_transpose(B);
+  dtm_matf_transpose(B);
   for (i = 1; i < n; i++) {
     Bi = &at(B, 0, i);
     for (j = 0; j < i; j++) {
@@ -1955,11 +1955,11 @@ int matrixf_solve_lu(Matrixf* A, Matrixf* B)
       Bi[k] /= aii;
     }
   }
-  matrixf_transpose(B);
+  dtm_matf_transpose(B);
   return 0;
 }
 
-int matrixf_solve_lu_banded(Matrixf* A, Matrixf* B, size_t ubw)
+int dtm_matf_solve_lu_banded(Dtm_matf* A, Dtm_matf* B, size_t ubw)
 {
   size_t i, j, k, p;
   const size_t n = A->rows;
@@ -1967,10 +1967,10 @@ int matrixf_solve_lu_banded(Matrixf* A, Matrixf* B, size_t ubw)
   float bik, aii;
   float* Bk;
 
-  if (matrixf_decomp_lu_banded(A, ubw)) {
+  if (dtm_matf_decomp_lu_banded(A, ubw)) {
     return -1;
   }
-  if (matrixf_unpack_lu_banded(A, B)) {
+  if (dtm_matf_unpack_lu_banded(A, B)) {
     return -1;
   }
   for (k = 0; k < h; k++) {
@@ -1994,7 +1994,7 @@ int matrixf_solve_lu_banded(Matrixf* A, Matrixf* B, size_t ubw)
   return 0;
 }
 
-int matrixf_solve_qr(Matrixf* A, Matrixf* B, Matrixf* X)
+int dtm_matf_solve_qr(Dtm_matf* A, Dtm_matf* B, Dtm_matf* X)
 {
   const size_t m = A->rows;
   const size_t n = A->cols;
@@ -2004,27 +2004,27 @@ int matrixf_solve_qr(Matrixf* A, Matrixf* B, Matrixf* X)
     return -1;
   }
   if (m < n) {
-    matrixf_transpose(A);
-    matrixf_decomp_qr(A, 0, 0, 0);
-    matrixf_transpose(A);
-    if (matrixf_solve_tril(A, B, X, 0)) {
+    dtm_matf_transpose(A);
+    dtm_matf_decomp_qr(A, 0, 0, 0);
+    dtm_matf_transpose(A);
+    if (dtm_matf_solve_tril(A, B, X, 0)) {
       return -2;
     }
-    matrixf_transpose(A);
-    matrixf_unpack_house(A, X, 0, 0);
+    dtm_matf_transpose(A);
+    dtm_matf_unpack_house(A, X, 0, 0);
     A->rows = m;
     A->cols = n;
   }
   else {
-    matrixf_decomp_qr(A, 0, 0, B);
-    if (matrixf_solve_triu(A, B, X, 0)) {
+    dtm_matf_decomp_qr(A, 0, 0, B);
+    if (dtm_matf_solve_triu(A, B, X, 0)) {
       return -2;
     }
   }
   return 0;
 }
 
-int matrixf_solve_qrp(Matrixf* A, Matrixf* B, Matrixf* X, float tol, float* work)
+int dtm_matf_solve_qrp(Dtm_matf* A, Dtm_matf* B, Dtm_matf* X, float tol, float* work)
 {
   size_t i, j, k, rank;
   const size_t m = A->rows;
@@ -2033,12 +2033,12 @@ int matrixf_solve_qrp(Matrixf* A, Matrixf* B, Matrixf* X, float tol, float* work
   const size_t p = m < n ? m : n;
   float aij, aii;
   float* Bi, * Bj;
-  Matrixf perm = { 1, n, work };
+  Dtm_matf perm = { 1, n, work };
 
   if (B->rows != m || X->rows != n || X->cols != h) {
     return -1;
   }
-  matrixf_decomp_qr(A, 0, &perm, B);
+  dtm_matf_decomp_qr(A, 0, &perm, B);
   if (tol < 0) {
     tol = 10.0f * epsf(at(A, 0, 0));
   }
@@ -2047,7 +2047,7 @@ int matrixf_solve_qrp(Matrixf* A, Matrixf* B, Matrixf* X, float tol, float* work
     j++;
   }
   rank = j;
-  matrixf_transpose(B);
+  dtm_matf_transpose(B);
   for (i = rank; i-- > 0;) {
     Bi = &at(B, 0, i);
     for (j = i + 1; j < rank; j++) {
@@ -2062,7 +2062,7 @@ int matrixf_solve_qrp(Matrixf* A, Matrixf* B, Matrixf* X, float tol, float* work
       Bi[k] /= aii;
     }
   }
-  matrixf_transpose(B);
+  dtm_matf_transpose(B);
   if (m < n) {
     for (k = h; k-- > 0;) {
       for (i = n; i-- > 0;) {
@@ -2077,11 +2077,11 @@ int matrixf_solve_qrp(Matrixf* A, Matrixf* B, Matrixf* X, float tol, float* work
       }
     }
   }
-  matrixf_permute(X, &perm, 1, 0);
+  dtm_matf_permute(X, &perm, 1, 0);
   return 0;
 }
 
-int matrixf_solve_cod(Matrixf* A, Matrixf* B, Matrixf* X, float tol, float* work)
+int dtm_matf_solve_cod(Dtm_matf* A, Dtm_matf* B, Dtm_matf* X, float tol, float* work)
 {
   size_t i, j, k, rank;
   const size_t m = A->rows;
@@ -2090,12 +2090,12 @@ int matrixf_solve_cod(Matrixf* A, Matrixf* B, Matrixf* X, float tol, float* work
   const size_t p = m < n ? m : n;
   float aji, aii;
   float* Bi, * Bj;
-  Matrixf perm = { 1, n, work };
+  Dtm_matf perm = { 1, n, work };
 
   if (B->rows != m || X->rows != n || X->cols != h) {
     return -1;
   }
-  matrixf_decomp_qr(A, 0, &perm, B);
+  dtm_matf_decomp_qr(A, 0, &perm, B);
   if (tol < 0) {
     tol = 10.0f * epsf(at(A, 0, 0));
   }
@@ -2107,10 +2107,10 @@ int matrixf_solve_cod(Matrixf* A, Matrixf* B, Matrixf* X, float tol, float* work
     j++;
   }
   rank = j;
-  matrixf_transpose(A);
+  dtm_matf_transpose(A);
   A->cols = rank;
-  matrixf_decomp_qr(A, 0, 0, 0);
-  matrixf_transpose(B);
+  dtm_matf_decomp_qr(A, 0, 0, 0);
+  dtm_matf_transpose(B);
   for (i = 0; i < rank; i++) {
     Bi = &at(B, 0, i);
     for (j = 0; j < i; j++) {
@@ -2125,7 +2125,7 @@ int matrixf_solve_cod(Matrixf* A, Matrixf* B, Matrixf* X, float tol, float* work
       Bi[k] /= aii;
     }
   }
-  matrixf_transpose(B);
+  dtm_matf_transpose(B);
   if (m < n) {
     for (k = h; k-- > 0;) {
       for (i = n; i-- > 0;) {
@@ -2140,14 +2140,14 @@ int matrixf_solve_cod(Matrixf* A, Matrixf* B, Matrixf* X, float tol, float* work
       }
     }
   }
-  matrixf_unpack_house(A, X, 0, 0);
-  matrixf_permute(X, &perm, 1, 0);
+  dtm_matf_unpack_house(A, X, 0, 0);
+  dtm_matf_permute(X, &perm, 1, 0);
   A->rows = m;
   A->cols = n;
   return 0;
 }
 
-int matrixf_solve_bvls(Matrixf* C, Matrixf* d, Matrixf* x,
+int dtm_matf_solve_bvls(Dtm_matf* C, Dtm_matf* d, Dtm_matf* x,
   float* lb, float* ub, float tol, float* work)
 {
   size_t i, j, k, t;
@@ -2160,10 +2160,10 @@ int matrixf_solve_bvls(Matrixf* C, Matrixf* d, Matrixf* x,
   float* w_data = work + n;
   float* Cf_data = w_data + n;
   float* df_data = Cf_data + m * n;
-  Matrixf Cf = { m, 0, Cf_data };
-  Matrixf df = { m, 1, df_data };
-  Matrixf z = { n, 1, df_data };
-  Matrixf w = { n, 1, w_data };
+  Dtm_matf Cf = { m, 0, Cf_data };
+  Dtm_matf df = { m, 1, df_data };
+  Dtm_matf z = { n, 1, df_data };
+  Dtm_matf w = { n, 1, w_data };
 
   if (d->rows != m || d->cols != 1
     || x->rows != n || x->cols != 1) {
@@ -2199,8 +2199,8 @@ int matrixf_solve_bvls(Matrixf* C, Matrixf* d, Matrixf* x,
     for (i = 0; i < m; i++) {
       df_data[i] = d->data[i];
     }
-    matrixf_multiply(C, x, &df, -1.0f, 1.0f, 0, 0);
-    matrixf_multiply(C, &df, &w, 1.0f, 0.0f, 1, 0);
+    dtm_matf_multiply(C, x, &df, -1.0f, 1.0f, 0, 0);
+    dtm_matf_multiply(C, &df, &w, 1.0f, 0.0f, 1, 0);
     for (j = 0; j < n; j++) {
       if (xset[j] > 0) {
         w.data[j] *= -1.0f;
@@ -2245,7 +2245,7 @@ int matrixf_solve_bvls(Matrixf* C, Matrixf* d, Matrixf* x,
         }
       }
       z.rows = k;
-      matrixf_solve_qrp(&Cf, &df, &z, tol, w_data);
+      dtm_matf_solve_qrp(&Cf, &df, &z, tol, w_data);
       z.rows = n;
     }
     for (j = n; j-- > 0;) {
@@ -2321,7 +2321,7 @@ int matrixf_solve_bvls(Matrixf* C, Matrixf* d, Matrixf* x,
           }
         }
         z.rows = k;
-        matrixf_solve_qrp(&Cf, &df, &z, tol, w_data);
+        dtm_matf_solve_qrp(&Cf, &df, &z, tol, w_data);
         z.rows = n;
       }
       for (j = n; j-- > 0;) {
@@ -2339,7 +2339,7 @@ int matrixf_solve_bvls(Matrixf* C, Matrixf* d, Matrixf* x,
   }
 }
 
-int matrixf_pseudoinv(Matrixf* A, float tol, float* work)
+int dtm_matf_pseudoinv(Dtm_matf* A, float tol, float* work)
 {
   size_t i, j;
   int iter;
@@ -2348,13 +2348,13 @@ int matrixf_pseudoinv(Matrixf* A, float tol, float* work)
   const size_t p = m < n ? m : n;
   const size_t q = m > n ? m : n;
   float sj, rj, * Aj, * Xj;
-  Matrixf V = { p, p, work + p };
-  Matrixf* X = (m < n) ? A : &V;
+  Dtm_matf V = { p, p, work + p };
+  Dtm_matf* X = (m < n) ? A : &V;
 
   if (m < n) {
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
   }
-  iter = matrixf_decomp_svd_jacobi(A, 0, &V);
+  iter = dtm_matf_decomp_svd_jacobi(A, 0, &V);
   if (tol < 0) {
     tol = 10.0f * epsf(normf(&at(A, 0, 0), q, 1));
   }
@@ -2372,23 +2372,23 @@ int matrixf_pseudoinv(Matrixf* A, float tol, float* work)
       }
     }
   }
-  matrixf_transpose(A);
-  matrixf_multiply_inplace(A, &V, 0, 0, 0, work);
+  dtm_matf_transpose(A);
+  dtm_matf_multiply_inplace(A, &V, 0, 0, 0, work);
   if (m < n) {
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
   }
   return iter;
 }
 
-int matrixf_exp(Matrixf* A, float* work)
+int dtm_matf_exp(Dtm_matf* A, float* work)
 {
   size_t i, j, k, z, s;
   const size_t n = A->rows;
-  const size_t q = MATRIXF_EXP_PADE_ORDER;
+  const size_t q = DTM_MATF_EXP_PADE_ORDER;
   float c, t, nrm_inf;
-  Matrixf X = { n, n, work + n };
-  Matrixf N = { n, n, X.data + n * n };
-  Matrixf D = { n, n, N.data + n * n };
+  Dtm_matf X = { n, n, work + n };
+  Dtm_matf N = { n, n, X.data + n * n };
+  Dtm_matf D = { n, n, N.data + n * n };
 
   if (n != A->cols) {
     return -1;
@@ -2415,7 +2415,7 @@ int matrixf_exp(Matrixf* A, float* work)
   }
   for (c = 1, k = 1; k <= q; k++) {
     c *= (float)(q - k + 1) / ((2 * q - k + 1) * k);
-    matrixf_multiply_inplace(&X, A, 0, 0, 0, work);
+    dtm_matf_multiply_inplace(&X, A, 0, 0, 0, work);
     t = (k % 2) ? -1.0f : 1.0f;
     for (i = 0; i < n * n; i++) {
       N.data[i] += c * X.data[i];
@@ -2425,36 +2425,36 @@ int matrixf_exp(Matrixf* A, float* work)
   for (i = 0; i < n * n; i++) {
     A->data[i] = N.data[i];
   }
-  if (matrixf_solve_lu(&D, A)) {
+  if (dtm_matf_solve_lu(&D, A)) {
     return -2;
   }
   for (k = 0; k < z; k++) {
     for (i = 0; i < n * n; i++) {
       N.data[i] = A->data[i];
     }
-    matrixf_multiply(&N, &N, A, 1, 0, 0, 0);
+    dtm_matf_multiply(&N, &N, A, 1, 0, 0, 0);
   }
   return 0;
 }
 
-int matrixf_log(Matrixf* A, float* work)
+int dtm_matf_log(Dtm_matf* A, float* work)
 {
   size_t i, j, k, s = 1;
   int f;
   const size_t n = A->rows;
-  const size_t nterms = MATRIXF_LOG_NTERMS;
-  const float thr = MATRIXF_LOG_ISS_THR;
+  const size_t nterms = DTM_MATF_LOG_NTERMS;
+  const float thr = DTM_MATF_LOG_ISS_THR;
   float t, nrm1;
-  Matrixf U = { n, n, work + n };
-  Matrixf N = { n, n, U.data + n * n };
-  Matrixf D = { n, n, N.data + n * n };
+  Dtm_matf U = { n, n, work + n };
+  Dtm_matf N = { n, n, U.data + n * n };
+  Dtm_matf D = { n, n, N.data + n * n };
 
-  f = matrixf_decomp_schur(A, &U);
+  f = dtm_matf_decomp_schur(A, &U);
   if (f < 0) {
     return f;
   }
   do {
-    f = matrixf_sqrt_quasitriu(A);
+    f = dtm_matf_sqrt_quasitriu(A);
     if (f < 0) {
       return f;
     }
@@ -2471,7 +2471,7 @@ int matrixf_log(Matrixf* A, float* work)
       }
     }
   } while (nrm1 > thr);
-  matrixf_transpose(A);
+  dtm_matf_transpose(A);
   for (j = k = 0; j < n; j++) {
     for (i = 0; i < n; i++, k++) {
       t = (float)(i == j);
@@ -2479,16 +2479,16 @@ int matrixf_log(Matrixf* A, float* work)
       N.data[k] = t - A->data[k];
     }
   }
-  if (matrixf_solve_lu(&D, &N) < 0) {
+  if (dtm_matf_solve_lu(&D, &N) < 0) {
     return -4;
   }
-  matrixf_transpose(&N);
+  dtm_matf_transpose(&N);
   for (k = 0; k < n * n; k++) {
     A->data[k] = N.data[k];
   }
-  matrixf_multiply(A, A, &D, 1, 0, 0, 0);
+  dtm_matf_multiply(A, A, &D, 1, 0, 0, 0);
   for (i = 1; i < nterms; i++) {
-    matrixf_multiply_inplace(&N, 0, &D, 0, 0, work);
+    dtm_matf_multiply_inplace(&N, 0, &D, 0, 0, work);
     for (k = 0; k < n * n; k++) {
       A->data[k] += N.data[k] / (2 * i + 1);
     }
@@ -2496,19 +2496,19 @@ int matrixf_log(Matrixf* A, float* work)
   for (k = 0; k < n * n; k++) {
     A->data[k] *= -2.0f * s;
   }
-  matrixf_multiply_inplace(A, &U, &U, 0, 1, work);
+  dtm_matf_multiply_inplace(A, &U, &U, 0, 1, work);
   return 0;
 }
 
-int matrixf_sqrt_quasitriu(Matrixf* T)
+int dtm_matf_sqrt_quasitriu(Dtm_matf* T)
 {
   size_t i, j = 0, r, k1, kj = 0, kr, kr1, sj, sr;
   int singular = 0;
   const size_t n = T->rows;
   float T00, T10, T01, t;
   float* k = T->data, C_data[16] = { 0 }, D_data[4] = { 0 };
-  Matrixf C = { 0, 0, C_data };
-  Matrixf D = { 0, 1, D_data };
+  Dtm_matf C = { 0, 0, C_data };
+  Dtm_matf D = { 0, 1, D_data };
 
   while (kj < n) {
     sj = kj < n - 1 ? 1 + (size_t)(at(T, kj + 1, kj) != 0) : 1;
@@ -2576,7 +2576,7 @@ int matrixf_sqrt_quasitriu(Matrixf* T)
           C.data[1] = at(T, kr + 1, kr);
           C.data[2] = at(T, kr, kr + 1);
           C.data[3] = at(T, kr + 1, kr + 1) + at(T, kj, kj);
-          if (matrixf_solve_lu(&C, &D)) {
+          if (dtm_matf_solve_lu(&C, &D)) {
             return -4;
           }
           at(T, kr, kj) = D.data[0];
@@ -2592,7 +2592,7 @@ int matrixf_sqrt_quasitriu(Matrixf* T)
           C.data[1] = at(T, kj, kj + 1);
           C.data[2] = at(T, kj + 1, kj);
           C.data[3] = at(T, kr, kr) + at(T, kj + 1, kj + 1);
-          if (matrixf_solve_lu(&C, &D)) {
+          if (dtm_matf_solve_lu(&C, &D)) {
             return -4;
           }
           at(T, kr, kj) = D.data[0];
@@ -2617,7 +2617,7 @@ int matrixf_sqrt_quasitriu(Matrixf* T)
         C.data[3] = C.data[6] = C.data[9] = C.data[12] = 0;
         C.data[2] = C.data[7] = at(T, kj, kj + 1);
         C.data[8] = C.data[13] = at(T, kj + 1, kj);
-        if (matrixf_solve_lu(&C, &D)) {
+        if (dtm_matf_solve_lu(&C, &D)) {
           return -4;
         }
         at(T, kr, kj) = D.data[0];
@@ -2635,25 +2635,25 @@ int matrixf_sqrt_quasitriu(Matrixf* T)
   return singular;
 }
 
-int matrixf_sqrt(Matrixf* A, float* work)
+int dtm_matf_sqrt(Dtm_matf* A, float* work)
 {
   int f;
   const size_t n = A->rows;
-  Matrixf U = { n, n, work + n };
+  Dtm_matf U = { n, n, work + n };
 
-  f = matrixf_decomp_schur(A, &U);
+  f = dtm_matf_decomp_schur(A, &U);
   if (f < 0) {
     return f;
   }
-  f = matrixf_sqrt_quasitriu(A);
+  f = dtm_matf_sqrt_quasitriu(A);
   if (f < 0) {
     return f;
   }
-  matrixf_multiply_inplace(A, &U, &U, 0, 1, work);
+  dtm_matf_multiply_inplace(A, &U, &U, 0, 1, work);
   return f;
 }
 
-int matrixf_multiply(Matrixf* A, Matrixf* B, Matrixf* C,
+int dtm_matf_multiply(Dtm_matf* A, Dtm_matf* B, Dtm_matf* C,
   float alpha, float beta, int transA, int transB)
 {
   size_t i, j, k;
@@ -2680,7 +2680,7 @@ int matrixf_multiply(Matrixf* A, Matrixf* B, Matrixf* C,
   }
   if (alpha != 0) {
     if (transA) {
-      matrixf_transpose(A);
+      dtm_matf_transpose(A);
     }
     for (j = 0; j < n; j++) {
       Cj = &at(C, 0, j);
@@ -2694,13 +2694,13 @@ int matrixf_multiply(Matrixf* A, Matrixf* B, Matrixf* C,
       }
     }
     if (transA) {
-      matrixf_transpose(A);
+      dtm_matf_transpose(A);
     }
   }
   return 0;
 }
 
-int matrixf_multiply_inplace(Matrixf* A, Matrixf* L, Matrixf* R,
+int dtm_matf_multiply_inplace(Dtm_matf* A, Dtm_matf* L, Dtm_matf* R,
   int transL, int transR, float* work)
 {
   size_t i, j, k;
@@ -2747,7 +2747,7 @@ int matrixf_multiply_inplace(Matrixf* A, Matrixf* L, Matrixf* R,
     if (n != R->rows || n != R->cols) {
       return -1;
     }
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
     if (transR) { // A = A * R'
       for (j = 0; j < m; j++) {
         Aj = &at(A, 0, j);
@@ -2778,7 +2778,7 @@ int matrixf_multiply_inplace(Matrixf* A, Matrixf* L, Matrixf* R,
         }
       }
     }
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
   }
   return 0;
 }

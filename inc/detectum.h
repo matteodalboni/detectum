@@ -9,25 +9,25 @@ typedef struct {
   size_t rows; // number of rows (must be > 0 and <= 2^24 = 16777216)
   size_t cols; // number of columns (must be > 0 and <= 2^24 = 16777216)
   float* data; // pointer to the elements
-} Matrixf;
+} Dtm_matf;
 
 // This macro initializes a rows-by-cols matrix A, allocating its data 
 // memory on the stack and setting the elements to zero. rows and cols 
 // must be known at compile time. The storage has the lifetime of the 
 // enclosing block.
-#define matrixf(rows, cols) \
+#define dtm_matf(rows, cols) \
 { rows, cols, (float[(rows) * (cols)]) { 0 } }
 
 // This macro initializes a rows-by-cols matrix A, dynamically allocating 
 // its data memory on the heap and setting the elements to zero. This 
 // macro requires stdlib.h to be included. The allocated memory must be 
 // freed by the user calling free().
-#define matrixf_dyn(rows, cols) \
+#define dtm_matf_dyn(rows, cols) \
 { rows, cols, calloc((rows) * (cols), sizeof(float)) }
 
 // This macro accesses the element at row i and column j of matrix A.
 // Indices are zero-based.
-#define matrixf_at(A, i, j) ((A)->data[(i) + (j) * (A)->rows])
+#define dtm_matf_at(A, i, j) ((A)->data[(i) + (j) * (A)->rows])
 
 // This function returns the positive distance from abs(x) to the next 
 // larger floating-point number.
@@ -67,13 +67,13 @@ float housef(float* x, size_t len, size_t step);
 // collects the matrix elements, which must be stored in column-major order.
 // If the data are initially arranged in row-major layout, the flag ordmem 
 // can be raised to enable the conversion to column-major memory order.
-void matrixf_init(Matrixf* A, size_t rows, size_t cols, float* data, int ordmem);
+void dtm_matf_init(Dtm_matf* A, size_t rows, size_t cols, float* data, int ordmem);
 
 // This function prints the matrix A on the standard output using
 // the specified format.
 // Related macros
-// - MATRIXF_PRINT_DISABLE: if defined, this macro disables printing.
-void matrixf_print(Matrixf* A, const char* format);
+// - DTM_MATF_PRINT_DISABLE: if defined, this macro disables printing.
+void dtm_matf_print(Dtm_matf* A, const char* format);
 
 // This function permutes the m-by-n matrix A according to the vector of 
 // permutation indices perm, which encodes the permutation matrix P: if perm is 
@@ -97,28 +97,28 @@ void matrixf_print(Matrixf* A, const char* format);
 //               -------------------------------------
 // In general, the vector perm is transformed to encode the new permutation. 
 // On size mismatch, the function returns -1. On success, it returns 0.
-int matrixf_permute(Matrixf* A, Matrixf* perm, int reverse, int transP);
+int dtm_matf_permute(Dtm_matf* A, Dtm_matf* perm, int reverse, int transP);
 
 // This function transposes in place the m-by-n matrix A. If A is square,
 // the elements are swapped across the diagonal. Otherwise, when the greatest 
-// common divisor (GCD) of m and n is < MATRIXF_TRANSPOSE_MIN_GCD, the 
+// common divisor (GCD) of m and n is < DTM_MATF_TRANSPOSE_MIN_GCD, the 
 // function uses a follow-the-cycles algorithm. When the GCD of m and n 
-// is >= MATRIXF_TRANSPOSE_MIN_GCD, a blocked variant of the same algorithm 
+// is >= DTM_MATF_TRANSPOSE_MIN_GCD, a blocked variant of the same algorithm 
 // is used, which comprises three steps: 
 // 1) the matrix is partitioned into g-by-g blocks (g is the GCD of m and n); 
 // 2) each block is transposed in place; 
 // 3) the g-element column segments of the blocks are moved to their final
 //    locations by a follow-the-cycles algorithm.
 // Related macros
-// - MATRIXF_TRANSPOSE_MIN_GCD: minimum GCD to use the blocked algorithm. 
+// - DTM_MATF_TRANSPOSE_MIN_GCD: minimum GCD to use the blocked algorithm. 
 //   The default value is 8.
-void matrixf_transpose(Matrixf* A);
+void dtm_matf_transpose(Dtm_matf* A);
 
 // This function performs the Cholesky decomposition of the square symmetric 
 // positive definite matrix A such that A = R'*R. The upper triangular part of A 
 // is overwritten by R. The function returns -1 if A is not square, -2 if A is 
 // not positive definite. On success, it returns 0.
-int matrixf_decomp_chol(Matrixf* A);
+int dtm_matf_decomp_chol(Dtm_matf* A);
 
 // This function performs the LTL' decomposition with pivoting using the method
 // of Aasen. The n-by-n symmetric indefinite matrix A is decomposed so that  
@@ -133,7 +133,7 @@ int matrixf_decomp_chol(Matrixf* A);
 //    Alternatively, P can be represented by an n-by-1 permutation vector,
 //    such that perm(0) = 0 and perm(i) = A(i,0) for 0 < i < n.
 // The function returns -1 if A is not square. On success, it returns 0.
-int matrixf_decomp_ltl(Matrixf* A);
+int dtm_matf_decomp_ltl(Dtm_matf* A);
 
 // This function performs the LU decomposition with partial pivoting of the 
 // n-by-n matrix A so that A = P'*L*U. The matrix A is transformed so that 
@@ -146,7 +146,7 @@ int matrixf_decomp_ltl(Matrixf* A);
 // transformed into P*B; this computation is skipped if B is a null pointer. 
 // On size mismatch or non-square matrix, the function returns -1. On success,
 // it returns 0.
-int matrixf_decomp_lu(Matrixf* A, Matrixf* perm, Matrixf* B);
+int dtm_matf_decomp_lu(Dtm_matf* A, Dtm_matf* perm, Dtm_matf* B);
 
 // This function performs the LU decomposition with partial pivoting of the 
 // banded Hessenberg matrix A. In particular, A must be a Hessenberg matrix 
@@ -155,7 +155,7 @@ int matrixf_decomp_lu(Matrixf* A, Matrixf* perm, Matrixf* B);
 // matrix U, whereas its first subdiagonal encodes the transformations that 
 // are needed to assemble the inverse of the permuted lower triangular matrix
 // L. If A is not square, the function returns -1. On success, it returns 0.
-int matrixf_decomp_lu_banded(Matrixf* A, size_t ubw);
+int dtm_matf_decomp_lu_banded(Dtm_matf* A, size_t ubw);
 
 // This function unpacks the compact form of LU decomposition of the banded 
 // Hessenberg matrix A. In particular, the function accumulates the inverse of
@@ -163,7 +163,7 @@ int matrixf_decomp_lu_banded(Matrixf* A, size_t ubw);
 // Matrix A remains unchanged. For instance, this function enables the 
 // solution to the linear system U*x = inv(L)*B, determining its right-hand 
 // side. On size mismatch, the function returns -1. On success, it returns 0.
-int matrixf_unpack_lu_banded(Matrixf* A, Matrixf* B);
+int dtm_matf_unpack_lu_banded(Dtm_matf* A, Dtm_matf* B);
 
 // This function performs the QR decomposition of the m-by-n matrix A, which is
 // transformed into matrix R. If Q is a null pointer, the explicit formation of 
@@ -181,7 +181,7 @@ int matrixf_unpack_lu_banded(Matrixf* A, Matrixf* B);
 // n-by-n. To enable the economy-size decomposition, Q must be initialized as an
 // m-by-n matrix. On size mismatch, the function returns -1. On success, it 
 // returns 0.
-int matrixf_decomp_qr(Matrixf* A, Matrixf* Q, Matrixf* perm, Matrixf* B);
+int dtm_matf_decomp_qr(Dtm_matf* A, Dtm_matf* Q, Dtm_matf* perm, Dtm_matf* B);
 
 // This function unpacks an orthogonal matrix from its factored representation. 
 // In particular, if flag fwd > 0, the function transforms B into Q'*B by forward
@@ -192,7 +192,7 @@ int matrixf_decomp_qr(Matrixf* A, Matrixf* Q, Matrixf* perm, Matrixf* B);
 // s = 0, the Householder vectors are below the main diagonal of A; whereas, if 
 // s = 1, the Householder vectors are below the first subdiagonal of A. On size
 // mismatch, the function returns -1. On success, it returns 0.
-int matrixf_unpack_house(Matrixf* A, Matrixf* B, size_t s, int fwd);
+int dtm_matf_unpack_house(Dtm_matf* A, Dtm_matf* B, size_t s, int fwd);
 
 // This function accomplishes the bidiagonalization of the m-by-n matrix A so
 // that A = U*B*V'. A is overwritten by the bidiagonal matrix B. Specifically,
@@ -214,7 +214,7 @@ int matrixf_unpack_house(Matrixf* A, Matrixf* B, size_t s, int fwd);
 //   economy-size decomposition, V must be initialized as an n-by-m matrix;
 // - if m = n, the economy-size decomposition is the same as the full one.
 // On size mismatch, the function returns -1. On success, it returns 0.
-int matrixf_decomp_bidiag(Matrixf* A, Matrixf* U, Matrixf* V);
+int dtm_matf_decomp_bidiag(Dtm_matf* A, Dtm_matf* U, Dtm_matf* V);
 
 // This function performs the complete orthogonal decomposition of the m-by-n matrix
 // A so that A*P = U*T*V'; T = [L, 0; 0; 0], L being a lower triangular square block
@@ -234,7 +234,7 @@ int matrixf_decomp_bidiag(Matrixf* A, Matrixf* U, Matrixf* V);
 // magnitude, R being the upper triangular matrix obtained by QR decomposition with
 // column pivoting of A. On size mismatch, the function returns -1. On success, it 
 // returns the rank of A.
-int matrixf_decomp_cod(Matrixf* A, Matrixf* U, Matrixf* V, Matrixf* perm, float tol);
+int dtm_matf_decomp_cod(Dtm_matf* A, Dtm_matf* U, Dtm_matf* V, Dtm_matf* perm, float tol);
 
 // This function performs the singular value decomposition of the m-by-n matrix A
 // by QR iteration. The decomposition is such that A = U*S*V'. The computation of 
@@ -255,10 +255,10 @@ int matrixf_decomp_cod(Matrixf* A, Matrixf* U, Matrixf* V, Matrixf* perm, float 
 // of iterations is reached: results may be inaccurate. On success, it returns the
 // number of iterations taken. 
 // Related macros
-// - MATRIXF_DECOMP_SVD_MAX_ITER: maximum number of iterations. The default value 
+// - DTM_MATF_DECOMP_SVD_MAX_ITER: maximum number of iterations. The default value 
 //   is 100*min(m,n).  
-// - MATRIXF_DECOMP_SVD_TOL: tolerance. The default value is 1e-6.
-int matrixf_decomp_svd(Matrixf* A, Matrixf* U, Matrixf* V);
+// - DTM_MATF_DECOMP_SVD_TOL: tolerance. The default value is 1e-6.
+int dtm_matf_decomp_svd(Dtm_matf* A, Dtm_matf* U, Dtm_matf* V);
 
 // This function performs the singular value decomposition of the m-by-n matrix A
 // by one-sided Jacobi algorithm. The decomposition is such that A = U*S*V'. 
@@ -291,10 +291,10 @@ int matrixf_decomp_svd(Matrixf* A, Matrixf* U, Matrixf* V);
 // number of iterations is reached: results may be inaccurate. On success, it
 // returns the number of iterations taken.
 // Related macros
-// - MATRIXF_DECOMP_SVD_JACOBI_MAX_ITER: maximum number of iterations. The
+// - DTM_MATF_DECOMP_SVD_JACOBI_MAX_ITER: maximum number of iterations. The
 //   default value is 10*min(m,n).
-// - MATRIXF_DECOMP_SVD_JACOBI_TOL: tolerance. The default value is 1e-6.
-int matrixf_decomp_svd_jacobi(Matrixf* A, Matrixf* U, Matrixf* V);
+// - DTM_MATF_DECOMP_SVD_JACOBI_TOL: tolerance. The default value is 1e-6.
+int dtm_matf_decomp_svd_jacobi(Dtm_matf* A, Dtm_matf* U, Dtm_matf* V);
 
 // This function performs the Hessenberg decomposition of the square matrix A, 
 // which is transformed into the Hessenberg matrix H so that A = P*H*P'. If P 
@@ -303,7 +303,7 @@ int matrixf_decomp_svd_jacobi(Matrixf* A, Matrixf* U, Matrixf* V);
 // essential parts of the Householder vectors, which can be used to accumulate P 
 // afterwards. The function returns -1 if the matrices are not square or on size 
 // mismatch. On success, it returns 0.
-int matrixf_decomp_hess(Matrixf* A, Matrixf* P);
+int dtm_matf_decomp_hess(Dtm_matf* A, Dtm_matf* P);
 
 // This function performs the Schur decomposition of the symmetric matrix A so that
 // A = U*D*U'. A is transformed into the diagonal matrix D whose main diagonal holds
@@ -312,10 +312,10 @@ int matrixf_decomp_hess(Matrixf* A, Matrixf* P);
 // size mismatch. It returns -2 if the maximum number of iterations is reached: 
 // results may be inaccurate. On success, it returns the number of iterations taken.
 // Related macros
-// - MATRIXF_DECOMP_SCHUR_SYMM_MAX_ITER: maximum number of iterations. The default
+// - DTM_MATF_DECOMP_SCHUR_SYMM_MAX_ITER: maximum number of iterations. The default
 //   value is 100*n, where n is the number of rows.
-// - MATRIXF_DECOMP_SCHUR_SYMM_TOL: tolerance. The default value is 1e-6.
-int matrixf_decomp_schur_symm(Matrixf* A, Matrixf* U);
+// - DTM_MATF_DECOMP_SCHUR_SYMM_TOL: tolerance. The default value is 1e-6.
+int dtm_matf_decomp_schur_symm(Dtm_matf* A, Dtm_matf* U);
 
 // This function performs the Schur decomposition of the square matrix A so that
 // A = U*T*U'. A is transformed into the quasitriangular matrix T whose main diagonal
@@ -328,12 +328,12 @@ int matrixf_decomp_schur_symm(Matrixf* A, Matrixf* U);
 // -2 if the maximum number of iterations is reached: results may be inaccurate. On 
 // success, it returns the number of iterations taken.
 // Related macros
-// - MATRIXF_DECOMP_SCHUR_MAX_ITER: maximum number of iterations. The default value 
+// - DTM_MATF_DECOMP_SCHUR_MAX_ITER: maximum number of iterations. The default value 
 //   is 100*n, where n is the number of rows.
-// - MATRIXF_DECOMP_SCHUR_TOL: tolerance. The default value is 1e-6.
-// - MATRIXF_DECOMP_SCHUR_AD_HOC_SHIFT_COUNT: iteration count defining the period
+// - DTM_MATF_DECOMP_SCHUR_TOL: tolerance. The default value is 1e-6.
+// - DTM_MATF_DECOMP_SCHUR_AD_HOC_SHIFT_COUNT: iteration count defining the period
 //   for the application of ad hoc shifts. The default value is 5.
-int matrixf_decomp_schur(Matrixf* A, Matrixf* U);
+int dtm_matf_decomp_schur(Dtm_matf* A, Dtm_matf* U);
 
 // This function computes the matrices of right (V) and left (W) eigenvectors
 // from the quasitriangular matrix T and orthogonal matrix U obtained by Schur 
@@ -349,8 +349,8 @@ int matrixf_decomp_schur(Matrixf* A, Matrixf* U);
 // minimum length is max(2,4*(n-2)^2); if all the eigenvalues are real, the 
 // minimum length of work is max(2,(n-1)^2). If the matrices of eigenvectors are
 // not n-by-n, the function returns -1. On success, it returns 0.
-int matrixf_get_eigenvectors(Matrixf* T, Matrixf* U,
-  Matrixf* V, Matrixf* W, int pseudo, float* work);
+int dtm_matf_get_eigenvectors(Dtm_matf* T, Dtm_matf* U,
+  Dtm_matf* V, Dtm_matf* W, int pseudo, float* work);
 
 // This function performs the forward substitution on the lower-triangular
 // matrix L to solve the the system L*X = B for X. The flag unitri indicates
@@ -360,7 +360,7 @@ int matrixf_get_eigenvectors(Matrixf* T, Matrixf* U,
 // remains unchanged, whereas B remains unchanged only if it does not share the
 // data array with X. If L is rank deficient, it returns -2. On size mismatch,
 // it returns -1. On success, it returns 0.
-int matrixf_solve_tril(Matrixf* L, Matrixf* B, Matrixf* X, int unitri);
+int dtm_matf_solve_tril(Dtm_matf* L, Dtm_matf* B, Dtm_matf* X, int unitri);
 
 // This function performs the backward substitution on the upper-triangular
 // matrix U to solve the the system U*X = B for X. The flag unitri indicates
@@ -370,7 +370,7 @@ int matrixf_solve_tril(Matrixf* L, Matrixf* B, Matrixf* X, int unitri);
 // remains unchanged, whereas B remains unchanged only if it does not share the
 // data array with X. If U is rank deficient, it returns -2. On size mismatch,
 // it returns -1. On success, it returns 0.
-int matrixf_solve_triu(Matrixf* U, Matrixf* B, Matrixf* X, int unitri);
+int dtm_matf_solve_triu(Dtm_matf* U, Dtm_matf* B, Dtm_matf* X, int unitri);
 
 // This function solves in place the linear system A*X = B for X by Cholesky
 // decomposition of the square symmetric positive definite matrix A. The upper 
@@ -378,14 +378,14 @@ int matrixf_solve_triu(Matrixf* U, Matrixf* B, Matrixf* X, int unitri);
 // whereas B is overwritten with the matrix X. If A is not positive definite, the 
 // function returns -2. On size mismatch or non-square system, the function 
 // returns -1. On success, it returns 0.
-int matrixf_solve_chol(Matrixf* A, Matrixf* B);
+int dtm_matf_solve_chol(Dtm_matf* A, Dtm_matf* B);
 
 // This function solves in place the linear system A*X = B for X by LU
 // decomposition with partial pivoting of the square matrix A. The matrix A
 // is transformed according to LU decomposition, whereas B is overwritten with 
 // the matrix X. If A is singular, the function returns -2. On size mismatch or 
 // non-square system, the function returns -1. On success, it returns 0.
-int matrixf_solve_lu(Matrixf* A, Matrixf* B);
+int dtm_matf_solve_lu(Dtm_matf* A, Dtm_matf* B);
 
 // This function solves in place the linear system A*X = B for X by LU
 // decomposition with partial pivoting of the banded Hessenberg matrix A. In 
@@ -394,7 +394,7 @@ int matrixf_solve_lu(Matrixf* A, Matrixf* B);
 // A and its first subdiagonal are destroyed, whereas B is overwritten with the
 // matrix X. If A is singular, the function returns -2. On size mismatch or 
 // non-square system, the function returns -1. On success, it returns 0.
-int matrixf_solve_lu_banded(Matrixf* A, Matrixf* B, size_t ubw);
+int dtm_matf_solve_lu_banded(Dtm_matf* A, Dtm_matf* B, size_t ubw);
 
 // This function solves the linear system A*X = B by QR decomposition of the 
 // full-rank matrix A. If the system is underdetermined, the returned solution 
@@ -404,7 +404,7 @@ int matrixf_solve_lu_banded(Matrixf* A, Matrixf* B, size_t ubw);
 // system is underdetermined and B does not share the data array with X. If A
 // is rank deficient, the function returns -2. On size mismatch, the function
 // returns -1. On success, it returns 0.
-int matrixf_solve_qr(Matrixf* A, Matrixf* B, Matrixf* X);
+int dtm_matf_solve_qr(Dtm_matf* A, Dtm_matf* B, Dtm_matf* X);
 
 // This function solves the linear system A*X = B for X by QR decomposition 
 // with column pivoting of the m-by-n matrix A. The matrices A and B are 
@@ -416,7 +416,7 @@ int matrixf_solve_qr(Matrixf* A, Matrixf* B, Matrixf* X);
 // triangular matrix obtained by the QR decomposition with column pivoting of A.
 // The array work is the additional workspace memory: its minimum length is n. 
 // On size mismatch, the function returns -1. On success, it returns 0.
-int matrixf_solve_qrp(Matrixf* A, Matrixf* B, Matrixf* X, float tol, float* work);
+int dtm_matf_solve_qrp(Dtm_matf* A, Dtm_matf* B, Dtm_matf* X, float tol, float* work);
 
 // This function solves the linear system A*X = B for X by complete orthogonal
 // decomposition of the m-by-n matrix A: this ensures that X be the minimum-norm
@@ -428,7 +428,7 @@ int matrixf_solve_qrp(Matrixf* A, Matrixf* B, Matrixf* X, float tol, float* work
 // the upper triangular matrix obtained by QR decomposition with column pivoting
 // of A. The array work is the additional workspace memory: its minimum length is n.
 // On size mismatch, the function returns -1. On success, it returns 0.
-int matrixf_solve_cod(Matrixf* A, Matrixf* B, Matrixf* X, float tol, float* work);
+int dtm_matf_solve_cod(Dtm_matf* A, Dtm_matf* B, Dtm_matf* X, float tol, float* work);
 
 // This function solves the linear system C*x = d for x subject to lb <= x <= ub.
 // The algorithm is a variant of the classic bounded-variable least-squares solver
@@ -444,7 +444,7 @@ int matrixf_solve_cod(Matrixf* A, Matrixf* B, Matrixf* X, float tol, float* work
 // m*n+2*n+max(m,n). The function returns -1 on size mismatch. It returns -2 if 
 // the maximum number of iterations is reached. On success, it returns the number
 // of iterations taken.
-int matrixf_solve_bvls(Matrixf* C, Matrixf* d, Matrixf* x,
+int dtm_matf_solve_bvls(Dtm_matf* C, Dtm_matf* d, Dtm_matf* x,
   float* lb, float* ub, float tol, float* work);
 
 // This function substitutes the m-by-n input matrix A with its Moore-Penrose
@@ -455,7 +455,7 @@ int matrixf_solve_bvls(Matrixf* C, Matrixf* d, Matrixf* x,
 // min(m,n)*(min(m,n)+1). The function returns -2 if the maximum number of 
 // iterations is reached: results may be inaccurate. On success, it returns 
 // the number of iterations taken.
-int matrixf_pseudoinv(Matrixf* A, float tol, float* work);
+int dtm_matf_pseudoinv(Dtm_matf* A, float tol, float* work);
 
 // This function computes the exponential of the square matrix A by scaling
 // and squaring algorithm with Padé approximation. The array work is the
@@ -464,9 +464,9 @@ int matrixf_pseudoinv(Matrixf* A, float tol, float* work);
 // exponential cannot be computed due to a singularity, it returns -2. On 
 // success, it returns 0.
 // Related macros
-// - MATRIXF_EXP_PADE_ORDER: order of diagonal Padé approximation. The 
+// - DTM_MATF_EXP_PADE_ORDER: order of diagonal Padé approximation. The 
 //   default value is 4.
-int matrixf_exp(Matrixf* A, float* work);
+int dtm_matf_exp(Dtm_matf* A, float* work);
 
 // This function computes the principal logarithm of matrix A by inverse scaling
 // and squaring and Gregory series expansion. The n-by-n matrix A is transformed
@@ -477,11 +477,11 @@ int matrixf_exp(Matrixf* A, float* work);
 // function returns -3. If the matrix logarithm cannot be computed due to a 
 // singularity, it returns -4. On success, it returns 0.
 // Related macros
-// - MATRIXF_LOG_ISS_THR: inverse scaling and squaring threshold. The default 
+// - DTM_MATF_LOG_ISS_THR: inverse scaling and squaring threshold. The default 
 //   value is 0.5.
-// - MATRIXF_LOG_NTERMS: number of terms of Gregory series expansion. The 
+// - DTM_MATF_LOG_NTERMS: number of terms of Gregory series expansion. The 
 //   default value is 5.
-int matrixf_log(Matrixf* A, float* work);
+int dtm_matf_log(Dtm_matf* A, float* work);
 
 // This function computes the principal square root of the quasitriangular matrix 
 // T by real Schur method. T is obtained by Schur decomposition. The n-by-n
@@ -491,7 +491,7 @@ int matrixf_log(Matrixf* A, float* work);
 // -4. If T is singular, the function attempts to compute a matrix square root and,
 // if no error occurs, returns 1; however, a singular matrix may not have a square
 // root. Otherwise, on success, it returns 0.
-int matrixf_sqrt_quasitriu(Matrixf* T);
+int dtm_matf_sqrt_quasitriu(Dtm_matf* T);
 
 // This function computes the principal square root of matrix A by real Schur method.
 // The n-by-n matrix A is transformed into X so that A = X*X. The array work is the
@@ -502,7 +502,7 @@ int matrixf_sqrt_quasitriu(Matrixf* T);
 // due to a singularity, it returns -4. If A is singular, the function attempts to
 // compute a matrix square root and, if no error occurs, returns 1; however, a 
 // singular matrix may not have a square root. Otherwise, on success, it returns 0.
-int matrixf_sqrt(Matrixf* A, float* work);
+int dtm_matf_sqrt(Dtm_matf* A, float* work);
 
 // This function performs the general matrix multiplication (GEMM), which has
 // the form C = alpha*op(A)*op(B) + beta*C, where A, B and C are general 
@@ -514,7 +514,7 @@ int matrixf_sqrt(Matrixf* A, float* work);
 // transposed in place during the function call and is transposed back before
 // the function returns. On size mismatch, the function returns -1. On success,
 // it returns 0.
-int matrixf_multiply(Matrixf* A, Matrixf* B, Matrixf* C,
+int dtm_matf_multiply(Dtm_matf* A, Dtm_matf* B, Dtm_matf* C,
   float alpha, float beta, int transA, int transB);
 
 // This function sequentially performs the matrix multiplications A = op(L)*A
@@ -527,7 +527,7 @@ int matrixf_multiply(Matrixf* A, Matrixf* B, Matrixf* C,
 // minimum length is m; if only R is provided, its minimum length is n; if both
 // are provided, its minimum length is max(m,n). On size mismatch, the function
 // returns -1. On success, it returns 0.
-int matrixf_multiply_inplace(Matrixf* A, Matrixf* L, Matrixf* R,
+int dtm_matf_multiply_inplace(Dtm_matf* A, Dtm_matf* L, Dtm_matf* R,
   int transL, int transR, float* work);
 
 #endif

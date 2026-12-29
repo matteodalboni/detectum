@@ -15,17 +15,17 @@ int main(void)
     -0.195261f,  0.216867f,  0.275309f
   };
   float b_data[] = { 1, 1, 1, 1, 1 };
-  Matrixf A, b;
-  Matrixf x = matrixf(3, 1);
+  Dtm_matf A, b;
+  Dtm_matf x = dtm_matf(3, 1);
 
-  matrixf_init(&A, 5, 3, A_data, 1);
-  matrixf_init(&b, 5, 1, b_data, 1);
-  printf("\nA = \n"); matrixf_print(&A, "%10.6f ");
-  printf("\nb = \n"); matrixf_print(&b, "%10.4f ");
-  matrixf_multiply(&A, &b, &x, 1, 0, 1, 0);
-  matrixf_decomp_qr(&A, 0, 0, 0);
-  matrixf_transpose(&A); matrixf_solve_tril(&A, &x, &b, 0);
-  matrixf_transpose(&A); matrixf_solve_triu(&A, &b, &x, 0);
-  printf("\nx = \n"); matrixf_print(&x, "%10.4f ");
+  dtm_matf_init(&A, 5, 3, A_data, 1);
+  dtm_matf_init(&b, 5, 1, b_data, 1);
+  printf("\nA = \n"); dtm_matf_print(&A, "%10.6f ");
+  printf("\nb = \n"); dtm_matf_print(&b, "%10.4f ");
+  dtm_matf_multiply(&A, &b, &x, 1, 0, 1, 0);
+  dtm_matf_decomp_qr(&A, 0, 0, 0);
+  dtm_matf_transpose(&A); dtm_matf_solve_tril(&A, &x, &b, 0);
+  dtm_matf_transpose(&A); dtm_matf_solve_triu(&A, &b, &x, 0);
+  printf("\nx = \n"); dtm_matf_print(&x, "%10.4f ");
   return 0;
 }

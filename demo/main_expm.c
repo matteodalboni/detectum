@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <math.h>
 
-#define at(A, i, j) matrixf_at(A, i, j)
+#define at(A, i, j) dtm_matf_at(A, i, j)
 
 #define MATRIX 2
 #define METHOD 1
@@ -34,18 +34,18 @@ int main(void)
     0, 0, 0, 0, 1
   };
 #endif
-  Matrixf A = { 0 };
+  Dtm_matf A = { 0 };
 
-  matrixf_init(&A, n, n, A_data, 1);
-  printf("\nA = \n"); matrixf_print(&A, "%9.4f ");
+  dtm_matf_init(&A, n, n, A_data, 1);
+  printf("\nA = \n"); dtm_matf_print(&A, "%9.4f ");
 #if METHOD // using dedicated function (more accurate)
   float work[n * (3 * n + 1)] = { 0 };
 
-  matrixf_exp(&A, work);
+  dtm_matf_exp(&A, work);
 #else // general method based on diagonalization with perturbation
   size_t i, j;
-  Matrixf U = matrixf(n, n);
-  Matrixf V = matrixf(n, n);
+  Dtm_matf U = dtm_matf(n, n);
+  Dtm_matf V = dtm_matf(n, n);
   float work[4 * n * n] = { 0 };
   float normA = normf(A_data, n * n, 1);
   float scale = 100 * n * epsf(normA);
@@ -56,9 +56,9 @@ int main(void)
     A.data[i] += scale * ((float)rand() / (float)RAND_MAX);
   }
   // Apply Schur decomposition so that A = U*T*U'
-  matrixf_decomp_schur(&A, &U);
+  dtm_matf_decomp_schur(&A, &U);
   // Get right pseudo-eigenvectors so that A = V*D*inv(V)
-  matrixf_get_eigenvectors(&A, &U, &V, 0, 1, work);
+  dtm_matf_get_eigenvectors(&A, &U, &V, 0, 1, work);
   // Transform T into exp(D)
   for (j = 0; j < n; j++) {
     if (j == n - 1 || at(&A, j + 1, j) == 0) { // real eigenvalue
@@ -82,18 +82,18 @@ int main(void)
     }
   }
   // Get exp(A) as V*exp(D)*inv(V)
-  matrixf_multiply(&V, &A, &U, 1, 0, 0, 0);
-  matrixf_transpose(&U);
-  matrixf_transpose(&V);
-  if (matrixf_solve_lu(&V, &U)) {
+  dtm_matf_multiply(&V, &A, &U, 1, 0, 0, 0);
+  dtm_matf_transpose(&U);
+  dtm_matf_transpose(&V);
+  if (dtm_matf_solve_lu(&V, &U)) {
     return -1;
   }
-  matrixf_transpose(&U);
+  dtm_matf_transpose(&U);
   for (i = 0; i < n * n; i++) {
     A.data[i] = U.data[i];
   }
 #endif
-  printf("\nexp(A) = \n"); matrixf_print(&A, "%9.4f ");
+  printf("\nexp(A) = \n"); dtm_matf_print(&A, "%9.4f ");
 
   return 0;
 }

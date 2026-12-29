@@ -1,7 +1,7 @@
 #include "detectum.h"
 #include <stdio.h>
 
-#define at(A, i, j) matrixf_at(A, i, j)
+#define at(A, i, j) dtm_matf_at(A, i, j)
 
 #define n 6
 #define FULL_P
@@ -29,18 +29,18 @@ int main(void)
   float perm_data[n * n] = { 0 };
   float T_data[n * n] = { 0 };
   float B_data[n * n] = { 0 };
-  Matrixf A = { n, n, A_data };
-  Matrixf P = { n, n, P_data };
-  Matrixf perm = { n, 1, perm_data };
-  Matrixf T = { n, n, T_data };
-  Matrixf B = { n, n, B_data };
+  Dtm_matf A = { n, n, A_data };
+  Dtm_matf P = { n, n, P_data };
+  Dtm_matf perm = { n, 1, perm_data };
+  Dtm_matf T = { n, n, T_data };
+  Dtm_matf B = { n, n, B_data };
 
   printf("Input matrix:\n");
-  printf("\nA = \n"); matrixf_print(&A, "%9.4f ");
+  printf("\nA = \n"); dtm_matf_print(&A, "%9.4f ");
   for (i = 0; i < n * n; i++) A_copy[i] = A_data[i];
-  matrixf_decomp_ltl(&A);
+  dtm_matf_decomp_ltl(&A);
   printf("\nPacked form:\n");
-  printf("\nA = \n"); matrixf_print(&A, "%9.4f ");
+  printf("\nA = \n"); dtm_matf_print(&A, "%9.4f ");
   printf("\nUnpacked form:\n");
   P.data[0] = 1;
   for (i = 0; i < n; i++) {
@@ -57,25 +57,25 @@ int main(void)
       at(&A, i, i + 1) = 0;
     }
   }
-  printf("\nL = \n"); matrixf_print(&A, "%9.4f ");
-  printf("\nT = \n"); matrixf_print(&T, "%9.4f ");
+  printf("\nL = \n"); dtm_matf_print(&A, "%9.4f ");
+  printf("\nT = \n"); dtm_matf_print(&T, "%9.4f ");
 #ifdef FULL_P
-  printf("\nP = \n"); matrixf_print(&P, "%3.0f ");
-  matrixf_multiply(&P, &A, &B, 1, 0, 1, 0);
-  matrixf_multiply(&B, &T, &P, 1, 0, 0, 0);
-  matrixf_multiply(&P, &B, &A, 1, 0, 0, 1);
+  printf("\nP = \n"); dtm_matf_print(&P, "%3.0f ");
+  dtm_matf_multiply(&P, &A, &B, 1, 0, 1, 0);
+  dtm_matf_multiply(&B, &T, &P, 1, 0, 0, 0);
+  dtm_matf_multiply(&P, &B, &A, 1, 0, 0, 1);
 #else
-  printf("\nperm = \n"); matrixf_print(&perm, "%3.0f ");
+  printf("\nperm = \n"); dtm_matf_print(&perm, "%3.0f ");
   for (i = 0; i < n * n; i++) {
     B.data[i] = A.data[i];
     A.data[i] = T.data[i];
   }
-  matrixf_permute(&B, &perm, 0, 1);
-  printf("\nP'*L = \n"); matrixf_print(&B, "%9.4f ");
-  matrixf_multiply_inplace(&A, &B, &B, 0, 1, perm.data);
+  dtm_matf_permute(&B, &perm, 0, 1);
+  printf("\nP'*L = \n"); dtm_matf_print(&B, "%9.4f ");
+  dtm_matf_multiply_inplace(&A, &B, &B, 0, 1, perm.data);
 #endif
   printf("\nReconstructed matrix:\n");
-  printf("\nP'*L*T*L'*P = \n"); matrixf_print(&A, "%9.4f ");
+  printf("\nP'*L*T*L'*P = \n"); dtm_matf_print(&A, "%9.4f ");
   for (i = 0; i < n * n; i++) A_copy[i] -= A.data[i];
   printf("\n||A - P'*L*T*L'*P||_F = %g\n", normf(A_copy, n * n, 1));
 

@@ -3,9 +3,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-#define at(A, i, j) matrixf_at(A, i, j)
-// More accurate but slower version of matrixf_multiply()
-int matrixf_multiply_accurate(Matrixf* A, Matrixf* B, Matrixf* C,
+#define at(A, i, j) dtm_matf_at(A, i, j)
+// More accurate but slower version of dtm_matf_multiply()
+int dtm_matf_multiply_accurate(Dtm_matf* A, Dtm_matf* B, Dtm_matf* C,
   float alpha, float beta, int transA, int transB)
 {
   size_t i, j;
@@ -19,10 +19,10 @@ int matrixf_multiply_accurate(Matrixf* A, Matrixf* B, Matrixf* C,
     return -1;
   }
   if (!transA) {
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
   }
   if (transB) {
-    matrixf_transpose(B);
+    dtm_matf_transpose(B);
   }
   for (j = 0; j < n; j++) {
     for (i = 0; i < m; i++) {
@@ -31,10 +31,10 @@ int matrixf_multiply_accurate(Matrixf* A, Matrixf* B, Matrixf* C,
     }
   }
   if (!transA) {
-    matrixf_transpose(A);
+    dtm_matf_transpose(A);
   }
   if (transB) {
-    matrixf_transpose(B);
+    dtm_matf_transpose(B);
   }
   return 0;
 }
@@ -46,26 +46,26 @@ int matrixf_multiply_accurate(Matrixf* A, Matrixf* B, Matrixf* C,
 //#define PRINT
 //#define EXPORT
 //#define TRANSPOSE
-#define MATRIXF_MULTIPLY matrixf_multiply
+#define DTM_MATF_MULTIPLY dtm_matf_multiply
 
 int main(void)
 {
   int i, transA = 1, transB = 1;
   float alpha = 2, beta = 3;
-  Matrixf A = matrixf_dyn(m, p);
-  Matrixf B = matrixf_dyn(p, n);
-  Matrixf C = matrixf_dyn(m, n);
+  Dtm_matf A = dtm_matf_dyn(m, p);
+  Dtm_matf B = dtm_matf_dyn(p, n);
+  Dtm_matf C = dtm_matf_dyn(m, n);
   struct timespec t0;
 
   for (i = 0; i < m * p; i++) A.data[i] = (float)rand() / (float)RAND_MAX;
   for (i = 0; i < p * n; i++) B.data[i] = (float)rand() / (float)RAND_MAX;
   for (i = 0; i < m * n; i++) C.data[i] = (float)rand() / (float)RAND_MAX;
-  if (transA) matrixf_transpose(&A);
-  if (transB) matrixf_transpose(&B);
+  if (transA) dtm_matf_transpose(&A);
+  if (transB) dtm_matf_transpose(&B);
 #ifdef PRINT
-  printf("A = [\n"); matrixf_print(&A, "%9.4f "); printf("];\n");
-  printf("B = [\n"); matrixf_print(&B, "%9.4f "); printf("];\n");
-  printf("C = [\n"); matrixf_print(&C, "%9.4f "); printf("];\n");
+  printf("A = [\n"); dtm_matf_print(&A, "%9.4f "); printf("];\n");
+  printf("B = [\n"); dtm_matf_print(&B, "%9.4f "); printf("];\n");
+  printf("C = [\n"); dtm_matf_print(&C, "%9.4f "); printf("];\n");
 #endif
 #ifdef EXPORT
   FILE* A_file = fopen("../A_mul.bin", "wb");
@@ -78,13 +78,13 @@ int main(void)
 #endif
   tic(&t0);
 #ifndef TRANSPOSE
-  if (!MATRIXF_MULTIPLY(&A, &B, &C, alpha, beta, transA, transB)) {
+  if (!DTM_MATF_MULTIPLY(&A, &B, &C, alpha, beta, transA, transB)) {
     printf("Elapsed time: %f s\n\n", toc(&t0));
   }
 #else
-  if (transB) matrixf_transpose(&B);
-  if (!MATRIXF_MULTIPLY(&A, &B, &C, alpha, beta, transA, 0)) {
-    if (transB) matrixf_transpose(&B);
+  if (transB) dtm_matf_transpose(&B);
+  if (!DTM_MATF_MULTIPLY(&A, &B, &C, alpha, beta, transA, 0)) {
+    if (transB) dtm_matf_transpose(&B);
     printf("Elapsed time: %f s\n\n", toc(&t0));
   }
 #endif
@@ -94,7 +94,7 @@ int main(void)
 #ifdef PRINT
   printf("%g * A%s * B%s + %g * C = D = [\n", alpha,
     transA ? "'" : "", transB ? "'" : "", beta);
-  matrixf_print(&C, "%9.4f "); printf("];\n");
+  dtm_matf_print(&C, "%9.4f "); printf("];\n");
 #endif
 #ifdef EXPORT
   fwrite(C.data, sizeof(float), C.rows * C.cols, D_file); fclose(D_file);

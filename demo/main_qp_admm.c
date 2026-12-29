@@ -89,20 +89,20 @@ int main(void)
   float rho = sqrtf(normf(Q_data, n * n, 1));
   int i, j;
   float g, h;
-  Matrixf Q, c, A;
-  Matrixf x = matrixf(n, 1);
-  Matrixf s = matrixf(m, 1);
-  Matrixf v = matrixf(m, 1);
+  Dtm_matf Q, c, A;
+  Dtm_matf x = dtm_matf(n, 1);
+  Dtm_matf s = dtm_matf(m, 1);
+  Dtm_matf v = dtm_matf(m, 1);
 
   // Initialize
-  matrixf_init(&Q, n, n, Q_data, 0);
-  matrixf_init(&c, n, 1, c_data, 0);
-  matrixf_init(&A, m, n, A_data, 1);
-  matrixf_multiply(&A, &A, &Q, rho, 1.0f, 1, 0);
+  dtm_matf_init(&Q, n, n, Q_data, 0);
+  dtm_matf_init(&c, n, 1, c_data, 0);
+  dtm_matf_init(&A, m, n, A_data, 1);
+  dtm_matf_multiply(&A, &A, &Q, rho, 1.0f, 1, 0);
   for (j = 0; j < n; j++) {
-    matrixf_at(&Q, j, j) += sigma;
+    dtm_matf_at(&Q, j, j) += sigma;
   }
-  matrixf_decomp_qr(&Q, 0, 0, 0);
+  dtm_matf_decomp_qr(&Q, 0, 0, 0);
   // Loop
   while (iter--) {
     for (j = 0; j < n; j++) {
@@ -111,10 +111,10 @@ int main(void)
     for (i = 0; i < m; i++) {
       s.data[i] -= v.data[i];
     }
-    matrixf_multiply(&A, &s, &x, rho, 1.0f, 1, 0);
-    matrixf_unpack_house(&Q, &x, 0, 1);
-    matrixf_solve_triu(&Q, &x, &x, 0);
-    matrixf_multiply(&A, &x, &s, 1.0f, 0.0f, 0, 0);
+    dtm_matf_multiply(&A, &s, &x, rho, 1.0f, 1, 0);
+    dtm_matf_unpack_house(&Q, &x, 0, 1);
+    dtm_matf_solve_triu(&Q, &x, &x, 0);
+    dtm_matf_multiply(&A, &x, &s, 1.0f, 0.0f, 0, 0);
     for (i = 0; i < m; i++) {
       h = g = s.data[i];
       g += v.data[i];
@@ -124,6 +124,6 @@ int main(void)
     }
   }
   // Print solution
-  printf("\nx = \n"); matrixf_print(&x, " % 12.6f");
+  printf("\nx = \n"); dtm_matf_print(&x, " % 12.6f");
   return 0;
 }

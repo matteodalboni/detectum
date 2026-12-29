@@ -2,12 +2,12 @@
 #include <stdio.h>
 #include <math.h>
 
-#define at(A, i, j) matrixf_at(A, i, j)
+#define at(A, i, j) dtm_matf_at(A, i, j)
 
 // This function extracts the eigenvalues from the quasitriangular Schur 
 // matrix T. The real and imaginary parts are stored in lambda_re and lambda_im, 
 // respectively.
-static void get_eigvals(Matrixf* T, float* lambda_re, float* lambda_im)
+static void get_eigvals(Dtm_matf* T, float* lambda_re, float* lambda_im)
 {
   size_t i = 0;
   const size_t n = T->rows;
@@ -52,7 +52,7 @@ static void get_eigvals2x2(float* lambda,
   lambda[2 + (s < 0)] += r;
 }
 
-static int is_quasitriu(Matrixf* T, float tol)
+static int is_quasitriu(Dtm_matf* T, float tol)
 {
   size_t i = 0;
   const size_t n = T->rows;
@@ -165,17 +165,17 @@ int main(void)
   float U_data[NUMEL] = { 0 };
   float Q_data[NUMEL] = { 0 };
   float R_data[NUMEL] = { 0 };
-  Matrixf A = { n, n, A_data };
-  Matrixf U = { n, n, U_data };
-  Matrixf Q = { n, n, Q_data };
-  Matrixf R = { n, n, R_data };
+  Dtm_matf A = { n, n, A_data };
+  Dtm_matf U = { n, n, U_data };
+  Dtm_matf Q = { n, n, Q_data };
+  Dtm_matf R = { n, n, R_data };
 
-  matrixf_transpose(&A);
+  dtm_matf_transpose(&A);
   for (i = 0; i < n * n; i++) A_data_copy[i] = A_data[i];
-  printf("\nA = \n"); matrixf_print(&A, "%9.4f ");
+  printf("\nA = \n"); dtm_matf_print(&A, "%9.4f ");
 
-  matrixf_decomp_hess(&A, &U);
-  matrixf_transpose(&U);
+  dtm_matf_decomp_hess(&A, &U);
+  dtm_matf_transpose(&U);
   while (iter && !is_quasitriu(&A, TOL)) {
     s = at(&A, n - 1, n - 1);
 #if 1 // Demmel shift
@@ -186,24 +186,24 @@ int main(void)
 #endif
     if (s == 0) s = eps;
     for (i = 0; i < n; i++) at(&A, i, i) -= s;
-    matrixf_decomp_qr(&A, &Q, 0, &U);
+    dtm_matf_decomp_qr(&A, &Q, 0, &U);
     for (i = 0; i < n * n; i++) R.data[i] = A.data[i];
-    matrixf_multiply(&R, &Q, &A, 1, 0, 0, 0);
+    dtm_matf_multiply(&R, &Q, &A, 1, 0, 0, 0);
     for (i = 0; i < n; i++) at(&A, i, i) += s;
     iter--;
   }
-  matrixf_transpose(&U);
+  dtm_matf_transpose(&U);
 
   printf("\n# iterations: %d\n", ITER - iter);
 
   for (i = 0; i < n * n; i++) R.data[i] = A.data[i];
-  printf("\nT = \n"); matrixf_print(&R, "%9.4f ");
-  printf("\nU = \n"); matrixf_print(&U, "%9.4f ");
+  printf("\nT = \n"); dtm_matf_print(&R, "%9.4f ");
+  printf("\nU = \n"); dtm_matf_print(&U, "%9.4f ");
   get_eigvals(&R, lambda, lambda + n);
 
-  matrixf_multiply(&U, &R, &Q, 1, 0, 0, 0);
-  matrixf_multiply(&Q, &U, &A, 1, 0, 0, 1);
-  printf("\nU*T*U' = \n"); matrixf_print(&A, "%9.4f ");
+  dtm_matf_multiply(&U, &R, &Q, 1, 0, 0, 0);
+  dtm_matf_multiply(&Q, &U, &A, 1, 0, 0, 1);
+  printf("\nU*T*U' = \n"); dtm_matf_print(&A, "%9.4f ");
   for (i = 0; i < n * n; i++) A_data_copy[i] -= A_data[i];
   printf("\n||U*T*U' - A||_F = %g\n", normf(A_data_copy, n * n, 1));
 
@@ -227,41 +227,41 @@ int main(void)
   float P_data[NUMEL] = { 0 };
   float U_data[NUMEL] = { 0 };
   float T_data[NUMEL] = { 0 };
-  Matrixf A = { n, n, A_data };
-  Matrixf P = { n, n, P_data };
-  Matrixf U = { n, n, U_data };
-  Matrixf T = { n, n, T_data };
+  Dtm_matf A = { n, n, A_data };
+  Dtm_matf P = { n, n, P_data };
+  Dtm_matf U = { n, n, U_data };
+  Dtm_matf T = { n, n, T_data };
 
-  matrixf_transpose(&A);
+  dtm_matf_transpose(&A);
   for (i = 0; i < n * n; i++) A_data_copy[i] = A_data[i];
-  printf("\nA = \n"); matrixf_print(&A, "%9.4f ");
+  printf("\nA = \n"); dtm_matf_print(&A, "%9.4f ");
 
-  matrixf_decomp_hess(&A, &P);
-  //printf("\nH = \n"); matrixf_print(&A, "%9.4f ");
-  //printf("\nP = \n"); matrixf_print(&P, "%9.4f ");
+  dtm_matf_decomp_hess(&A, &P);
+  //printf("\nH = \n"); dtm_matf_print(&A, "%9.4f ");
+  //printf("\nP = \n"); dtm_matf_print(&P, "%9.4f ");
 
   for (i = 0; i < n * n; i++) T.data[i] = A.data[i];
 
   while (iter--) {
-    matrixf_decomp_qr(&T, &U, 0, 0);
-    matrixf_multiply(&A, &U, &T, 1, 0, 0, 0);
+    dtm_matf_decomp_qr(&T, &U, 0, 0);
+    dtm_matf_multiply(&A, &U, &T, 1, 0, 0, 0);
   }
 
   for (i = 0; i < n * n; i++) A.data[i] = T.data[i];
-  matrixf_multiply(&U, &A, &T, 1, 0, 1, 0);
+  dtm_matf_multiply(&U, &A, &T, 1, 0, 1, 0);
   for (i = 0; i < n * n; i++) A.data[i] = U.data[i];
-  matrixf_multiply(&P, &A, &U, 1, 0, 0, 0);
+  dtm_matf_multiply(&P, &A, &U, 1, 0, 0, 0);
 
   for (i = 0; i < n - 1; i++)
     if (fabsf(at(&T, i + 1, i)) < TOL) at(&T, i + 1, i) = 0;
 
-  printf("\nT = \n"); matrixf_print(&T, "%9.4f ");
-  printf("\nU = \n"); matrixf_print(&U, "%9.4f ");
+  printf("\nT = \n"); dtm_matf_print(&T, "%9.4f ");
+  printf("\nU = \n"); dtm_matf_print(&U, "%9.4f ");
   get_eigvals(&T, lambda, lambda + n);
 
-  matrixf_multiply(&U, &T, &A, 1, 0, 0, 0);
-  matrixf_multiply(&A, &U, &T, 1, 0, 0, 1);
-  printf("\nU*T*U' = \n"); matrixf_print(&T, "%9.4f ");
+  dtm_matf_multiply(&U, &T, &A, 1, 0, 0, 0);
+  dtm_matf_multiply(&A, &U, &T, 1, 0, 0, 1);
+  printf("\nU*T*U' = \n"); dtm_matf_print(&T, "%9.4f ");
   for (i = 0; i < n * n; i++) A_data_copy[i] -= T.data[i];
   printf("\n||U*T*U' - A||_F = %g\n", normf(A_data_copy, n * n, 1));
 
@@ -283,25 +283,25 @@ int main(void)
   float lambda[NUMEL + 1] = { 0 };
   float U_data[NUMEL] = { 0 };
   float B_data[NUMEL] = { 0 };
-  Matrixf A = { n, n, A_data };
-  Matrixf U = { n, n, U_data };
-  Matrixf B = { n, n, B_data };
+  Dtm_matf A = { n, n, A_data };
+  Dtm_matf U = { n, n, U_data };
+  Dtm_matf B = { n, n, B_data };
 
-  matrixf_transpose(&A);
+  dtm_matf_transpose(&A);
   for (i = 0; i < n * n; i++) A_data_copy[i] = A_data[i];
-  printf("\nA = \n"); matrixf_print(&A, "%9.4f ");
+  printf("\nA = \n"); dtm_matf_print(&A, "%9.4f ");
 
-  iter = matrixf_decomp_schur(&A, &U);
+  iter = dtm_matf_decomp_schur(&A, &U);
 
   printf("\n# iterations: %d\n", iter);
 
-  printf("\nT = \n"); matrixf_print(&A, "%9.4f ");
-  printf("\nU = \n"); matrixf_print(&U, "%9.4f ");
+  printf("\nT = \n"); dtm_matf_print(&A, "%9.4f ");
+  printf("\nU = \n"); dtm_matf_print(&U, "%9.4f ");
   get_eigvals(&A, lambda, lambda + n);
 
-  matrixf_multiply(&U, &A, &B, 1, 0, 0, 0);
-  matrixf_multiply(&B, &U, &A, 1, 0, 0, 1);
-  printf("\nU*T*U' = \n"); matrixf_print(&A, "%9.4f ");
+  dtm_matf_multiply(&U, &A, &B, 1, 0, 0, 0);
+  dtm_matf_multiply(&B, &U, &A, 1, 0, 0, 1);
+  printf("\nU*T*U' = \n"); dtm_matf_print(&A, "%9.4f ");
   for (i = 0; i < n * n; i++) A_data_copy[i] -= A_data[i];
   printf("\n||U*T*U' - A||_F = %g\n", normf(A_data_copy, n * n, 1));
 

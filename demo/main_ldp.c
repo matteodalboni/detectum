@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <math.h>
 
-#define at(A, i, j) matrixf_at(A, i, j)
+#define at(A, i, j) dtm_matf_at(A, i, j)
 
 #define m 3 // number of constraints
 #define n 4 // number of variables
@@ -27,11 +27,11 @@ int main(void)
   float lb[m], ub[m], nrm;
   float work[WORKLEN(n + 1, m)];
   int i;
-  Matrixf d = matrixf(n + 1, 1);
-  Matrixf y = matrixf(m, 1);
-  Matrixf C;
+  Dtm_matf d = dtm_matf(n + 1, 1);
+  Dtm_matf y = dtm_matf(m, 1);
+  Dtm_matf C;
 
-  matrixf_init(&C, m, n + 1, C_data, 1);
+  dtm_matf_init(&C, m, n + 1, C_data, 1);
   for (nrm = 0.0f, i = 0; i < m; i++) {
     if (fabsf(at(&C, i, n)) > nrm) {
       nrm = fabsf(at(&C, i, n));
@@ -43,15 +43,15 @@ int main(void)
     at(&d, i, 0) = 0.0f;
   }
   at(&d, n, 0) = nrm;
-  matrixf_transpose(&C);
-  matrixf_solve_bvls(&C, &d, &y, lb, ub, -1, work);
-  matrixf_multiply(&C, &y, &d, -1.0f, 1.0f, 0, 0);
+  dtm_matf_transpose(&C);
+  dtm_matf_solve_bvls(&C, &d, &y, lb, ub, -1, work);
+  dtm_matf_multiply(&C, &y, &d, -1.0f, 1.0f, 0, 0);
   if (at(&d, n, 0) != 0.0f) {
     for (i = 0; i < n; i++) {
       at(&d, i, 0) /= -at(&d, n, 0);
     }
   }
   d.rows = n;
-  printf("x = \n"); matrixf_print(&d, "%9.4f");
+  printf("x = \n"); dtm_matf_print(&d, "%9.4f");
   return 0;
 }

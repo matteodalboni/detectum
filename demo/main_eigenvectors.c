@@ -2,9 +2,9 @@
 #include <stdio.h>
 #include <math.h>
 
-#define at(A, i, j) matrixf_at(A, i, j)
+#define at(A, i, j) dtm_matf_at(A, i, j)
 
-static void print_complex_eigenvectors(Matrixf* T, Matrixf* V)
+static void print_complex_eigenvectors(Dtm_matf* T, Dtm_matf* V)
 {
   size_t i, j;
   const size_t n = T->rows;
@@ -30,12 +30,12 @@ static void print_complex_eigenvectors(Matrixf* T, Matrixf* V)
 int main(void)
 {
   int i;
-  Matrixf A = matrixf(n, n);
-  Matrixf T = matrixf(n, n);
-  Matrixf U = matrixf(n, n);
-  Matrixf V = matrixf(n, n);
-  Matrixf W = matrixf(n, n);
-  Matrixf D = matrixf(n, n);
+  Dtm_matf A = dtm_matf(n, n);
+  Dtm_matf T = dtm_matf(n, n);
+  Dtm_matf U = dtm_matf(n, n);
+  Dtm_matf V = dtm_matf(n, n);
+  Dtm_matf W = dtm_matf(n, n);
+  Dtm_matf D = dtm_matf(n, n);
   if (!A.data || !T.data || !U.data || !V.data || !W.data || !D.data) return -1;
   float work[4 * (n - 2) * (n - 2) + 2] = { 0 };
 #if 1
@@ -46,47 +46,47 @@ int main(void)
     -2, 1, 1, 4
   };
   for (i = 0; i < n * n; i++) T.data[i] = A_data[i];
-  matrixf_transpose(&T);
+  dtm_matf_transpose(&T);
 #else
   float A_data[n * n] = { 0 };
   FILE* A_file = fopen("../A.bin", "rb");
   fread(A_data, sizeof(float), n * n, A_file); fclose(A_file);
   for (i = 0; i < n * n; i++) T.data[i] = A_data[i];
 #endif
-  matrixf_decomp_schur(&T, &U);
-  matrixf_multiply(&U, &T, &V, 1, 0, 0, 0);
-  matrixf_multiply(&V, &U, &A, 1, 0, 0, 1);
-  printf("\nA = \n"); matrixf_print(&A, "%9.4f ");
-  printf("\nT = \n"); matrixf_print(&T, "%9.4f ");
-  printf("\nU = \n"); matrixf_print(&U, "%9.4f ");
+  dtm_matf_decomp_schur(&T, &U);
+  dtm_matf_multiply(&U, &T, &V, 1, 0, 0, 0);
+  dtm_matf_multiply(&V, &U, &A, 1, 0, 0, 1);
+  printf("\nA = \n"); dtm_matf_print(&A, "%9.4f ");
+  printf("\nT = \n"); dtm_matf_print(&T, "%9.4f ");
+  printf("\nU = \n"); dtm_matf_print(&U, "%9.4f ");
 
   printf("\n\nEigenvectors (compact form):\n");
-  if (matrixf_get_eigenvectors(&T, &U, &V, &W, 0, work)) return 1;
-  printf("\nV = \n"); matrixf_print(&V, "%9.4f ");
-  printf("\nW = \n"); matrixf_print(&W, "%9.4f ");
+  if (dtm_matf_get_eigenvectors(&T, &U, &V, &W, 0, work)) return 1;
+  printf("\nV = \n"); dtm_matf_print(&V, "%9.4f ");
+  printf("\nW = \n"); dtm_matf_print(&W, "%9.4f ");
 
   printf("\n\nEigenvectors (full form):\n");
   printf("\nV = \n"); print_complex_eigenvectors(&T, &V);
   printf("\nW = \n"); print_complex_eigenvectors(&T, &W);
 
   printf("\n\nPseudo-eigenvectors:\n");
-  if (matrixf_get_eigenvectors(&T, &U, &V, &W, 1, work)) return 1;
-  printf("\nV = \n"); matrixf_print(&V, "%9.4f ");
-  printf("\nW = \n"); matrixf_print(&W, "%9.4f ");
+  if (dtm_matf_get_eigenvectors(&T, &U, &V, &W, 1, work)) return 1;
+  printf("\nV = \n"); dtm_matf_print(&V, "%9.4f ");
+  printf("\nW = \n"); dtm_matf_print(&W, "%9.4f ");
   
   printf("\nIf V is invertible, block-diagonalize A:\n");
-  matrixf_multiply(&A, &V, &D, 1, 0, 0, 0);
-  matrixf_solve_lu(&V, &D);
+  dtm_matf_multiply(&A, &V, &D, 1, 0, 0, 0);
+  dtm_matf_solve_lu(&V, &D);
   for (i = 0; i < n * n; i++)
     if (fabsf(D.data[i]) < TOL) D.data[i] = 0;
-  printf("\ninv(V)*A*V = \n"); matrixf_print(&D, "%9.4g ");
+  printf("\ninv(V)*A*V = \n"); dtm_matf_print(&D, "%9.4g ");
   
   printf("\nIf W is invertible, block-diagonalize A:\n");
-  matrixf_multiply(&A, &W, &D, 1, 0, 1, 0);
-  matrixf_solve_lu(&W, &D); matrixf_transpose(&D);
+  dtm_matf_multiply(&A, &W, &D, 1, 0, 1, 0);
+  dtm_matf_solve_lu(&W, &D); dtm_matf_transpose(&D);
   for (i = 0; i < n * n; i++)
     if (fabsf(D.data[i]) < TOL) D.data[i] = 0;
-  printf("\nW'*A*inv(W') = \n"); matrixf_print(&D, "%9.4g ");
+  printf("\nW'*A*inv(W') = \n"); dtm_matf_print(&D, "%9.4g ");
 
   return 0;
 }

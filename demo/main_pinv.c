@@ -20,15 +20,15 @@ int main(void)
         260, 260, 260, 260, 260, 260, 260, 260 
     };
     float work[n * (n + 1)];
-    Matrixf A, b, x = { n, 1, work };
+    Dtm_matf A, b, x = { n, 1, work };
     
-    matrixf_init(&A, m, n, A_data, 1);
-    matrixf_init(&b, m, 1, b_data, 0);
-    printf("\nA = \n"); matrixf_print(&A, "%9.0f");
-    matrixf_pseudoinv(&A, -1, work);
-    printf("\npinv(A) = \n"); matrixf_print(&A, "%9.4f");
-    matrixf_multiply(&A, &b, &x, 1, 0, 0, 0);
-    printf("\nx = \n"); matrixf_print(&x, "%9.4f");
+    dtm_matf_init(&A, m, n, A_data, 1);
+    dtm_matf_init(&b, m, 1, b_data, 0);
+    printf("\nA = \n"); dtm_matf_print(&A, "%9.0f");
+    dtm_matf_pseudoinv(&A, -1, work);
+    printf("\npinv(A) = \n"); dtm_matf_print(&A, "%9.4f");
+    dtm_matf_multiply(&A, &b, &x, 1, 0, 0, 0);
+    printf("\nx = \n"); dtm_matf_print(&x, "%9.4f");
 
   return 0;
 }

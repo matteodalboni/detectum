@@ -16,7 +16,7 @@
 #include <stdio.h>
 #include <math.h>
 
-#define at(A, i, j) matrixf_at(A, i, j)
+#define at(A, i, j) dtm_matf_at(A, i, j)
 
 #define m 5 // number of constraints
 #define n 4 // number of variables
@@ -65,19 +65,19 @@ int main(void)
   float y_data[m] = { 0 };
   float nrm, alpha, tol = -1.0f, epsilon = 10.0f;
   int i, j, info, iter_prox = 200;
-  Matrixf Q, c, A, b, C, d, x, y, h;
+  Dtm_matf Q, c, A, b, C, d, x, y, h;
   FILE* x_file = fopen("../x.bin", "wb");
 
   // Initialize
-  matrixf_init(&Q, n, n, Q_data, 1);
-  matrixf_init(&c, n, 1, c_data, 0);
-  matrixf_init(&A, m, n, A_data, 1);
-  matrixf_init(&b, m, 1, b_data, 0);
-  matrixf_init(&x, n, 1, x_data, 0);
-  matrixf_init(&y, m, 1, y_data, 0);
-  matrixf_init(&C, n + 1, m, C_data, 0);
-  matrixf_init(&d, n + 1, 1, d_data, 0);
-  matrixf_init(&h, m, 1, C_data + m * n, 0);
+  dtm_matf_init(&Q, n, n, Q_data, 1);
+  dtm_matf_init(&c, n, 1, c_data, 0);
+  dtm_matf_init(&A, m, n, A_data, 1);
+  dtm_matf_init(&b, m, 1, b_data, 0);
+  dtm_matf_init(&x, n, 1, x_data, 0);
+  dtm_matf_init(&y, m, 1, y_data, 0);
+  dtm_matf_init(&C, n + 1, m, C_data, 0);
+  dtm_matf_init(&d, n + 1, 1, d_data, 0);
+  dtm_matf_init(&h, m, 1, C_data + m * n, 0);
   for (j = 0; j < n; j++) {
     at(&Q, j, j) += epsilon;
   }
@@ -87,19 +87,19 @@ int main(void)
       x.data[j] = c.data[j] - epsilon * x.data[j];
       d.data[j] = 0.0f;
     }
-    matrixf_solve_chol(&Q, &x);
-    matrixf_transpose(&A);
-    matrixf_transpose(&Q);
+    dtm_matf_solve_chol(&Q, &x);
+    dtm_matf_transpose(&A);
+    dtm_matf_transpose(&Q);
     C.rows = n;
-    matrixf_solve_tril(&Q, &A, &C, 0);
-    matrixf_transpose(&A);
-    matrixf_transpose(&Q);
-    matrixf_transpose(&C);
+    dtm_matf_solve_tril(&Q, &A, &C, 0);
+    dtm_matf_transpose(&A);
+    dtm_matf_transpose(&Q);
+    dtm_matf_transpose(&C);
     C.cols = n + 1;
     for (j = 0; j < m; j++) {
       h.data[j] = b.data[j];
     }
-    matrixf_multiply(&A, &x, &h, 1.0f, 1.0f, 0, 0);
+    dtm_matf_multiply(&A, &x, &h, 1.0f, 1.0f, 0, 0);
     for (nrm = 0.0f, j = 0; j < m; j++) {
       if (fabsf(at(&h, j, 0)) > nrm) {
         nrm = fabsf(at(&h, j, 0));
@@ -110,19 +110,19 @@ int main(void)
     for (j = 0; j < (n + 1) * m; j++) {
       C.data[j] *= -1.0f;
     }
-    matrixf_transpose(&C);
+    dtm_matf_transpose(&C);
     at(&d, n, 0) = 1.0f + nrm;
     // Solve PNNLS problem
-    info = matrixf_solve_bvls(&C, &d, &y, lb, ub, tol, work);
+    info = dtm_matf_solve_bvls(&C, &d, &y, lb, ub, tol, work);
     if (info < 0) {
       return info;
     }
     // Assemble QP solution
-    matrixf_transpose(&C);
+    dtm_matf_transpose(&C);
     d.rows = n;
     C.cols = n;
-    matrixf_multiply(&C, &y, &d, -1.0f, 0.0f, 1, 0);
-    matrixf_solve_triu(&Q, &d, &d, 0);
+    dtm_matf_multiply(&C, &y, &d, -1.0f, 0.0f, 1, 0);
+    dtm_matf_solve_triu(&Q, &d, &d, 0);
     for (alpha = 1.0f + nrm, j = 0; j < m; j++) {
       alpha -= at(&h, j, 0) * at(&y, j, 0);
     }
@@ -143,7 +143,7 @@ int main(void)
     }
   }
   // Done!
-  printf("x = \n"); matrixf_print(&x, "%12.6f");
+  printf("x = \n"); dtm_matf_print(&x, "%12.6f");
   fclose(x_file);
   return 0;
 }

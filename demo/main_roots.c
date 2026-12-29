@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <math.h>
 
-#define at(A, i, j) matrixf_at(A, i, j)
+#define at(A, i, j) dtm_matf_at(A, i, j)
 
 #define deg 4 // degree of the polynomial
 
@@ -13,13 +13,13 @@ int main(void)
   float coeffs[deg + 1] = { 1, 0, 0, 0, -1 };
 
   // Compute roots
-  Matrixf A = matrixf(deg, deg);
+  Dtm_matf A = dtm_matf(deg, deg);
   at(&A, 0, 0) = -coeffs[1] / coeffs[0];
   for (i = 0; i < deg - 1; i++) {
     at(&A, 0, i + 1) = -coeffs[i + 2] / coeffs[0];
     at(&A, i + 1, i) = 1.0f;
   }
-  matrixf_decomp_schur(&A, 0);
+  dtm_matf_decomp_schur(&A, 0);
   // Print roots
   printf("Roots of");
   for (i = 0; i <= deg; i++) {

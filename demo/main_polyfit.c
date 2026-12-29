@@ -18,15 +18,15 @@ static int polyfit(float* x, float* y, int pts, int deg, float* work)
   int i, j;
   const int m = pts;
   const int n = deg + 1;
-  Matrixf A = { m, n, work };
-  Matrixf b = { m, 1, y };
-  Matrixf p = { n, 1, y };
+  Dtm_matf A = { m, n, work };
+  Dtm_matf b = { m, 1, y };
+  Dtm_matf p = { n, 1, y };
 
   for (j = 0; j < n; j++)
     for (i = 0; i < m; i++)
-      matrixf_at(&A, i, j) = powf(x[i], (float)(n - 1 - j));
+      dtm_matf_at(&A, i, j) = powf(x[i], (float)(n - 1 - j));
 
-  return matrixf_solve_qr(&A, &b, &p);
+  return dtm_matf_solve_qr(&A, &b, &p);
 }
 
 int main(void)

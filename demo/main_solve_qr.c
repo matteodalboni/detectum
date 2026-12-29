@@ -16,23 +16,23 @@ int main(void)
      4.6850e-02f,  2.4224e-02f, -6.0995e-02f,  1.4679e-03f, -6.1765e-02f, -2.8510e-02f,  5.6545e-03f
   };
   float work[n] = { 0 };
-  Matrixf A;
+  Dtm_matf A;
 #ifdef IN_PLACE
   float data[(m > n ? m : n) * 2];
-  Matrixf B = { m, 2, data };
-  Matrixf X = { n, 2, data };
+  Dtm_matf B = { m, 2, data };
+  Dtm_matf X = { n, 2, data };
 #else
-  Matrixf B = matrixf(m, 2);
-  Matrixf X = matrixf(n, 2);
+  Dtm_matf B = dtm_matf(m, 2);
+  Dtm_matf X = dtm_matf(n, 2);
 #endif
 
-  matrixf_init(&A, m, n, A_data, 1);
+  dtm_matf_init(&A, m, n, A_data, 1);
   for (j = 0; j < B.cols; j++)
     for (i = 0; i < B.rows; i++)
-      matrixf_at(&B, i, j) = j + 1.0f;
-  printf("\nA = \n"); matrixf_print(&A, "%11.7f ");
-  printf("\nB = \n"); matrixf_print(&B, "%11.4f ");
-  matrixf_solve_qrp(&A, &B, &X, -1, work);
-  printf("\nX = \n"); matrixf_print(&X, "%11.4f ");
+      dtm_matf_at(&B, i, j) = j + 1.0f;
+  printf("\nA = \n"); dtm_matf_print(&A, "%11.7f ");
+  printf("\nB = \n"); dtm_matf_print(&B, "%11.4f ");
+  dtm_matf_solve_qrp(&A, &B, &X, -1, work);
+  printf("\nX = \n"); dtm_matf_print(&X, "%11.4f ");
   return 0;
 }

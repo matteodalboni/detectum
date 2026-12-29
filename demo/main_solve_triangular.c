@@ -41,23 +41,23 @@ int main(void)
   };
   float data[10] = { 0 };
   size_t i, j;
-  Matrixf A, x, b;
+  Dtm_matf A, x, b;
 
-  matrixf_init(&A, m, n, A_data, 1);
-  matrixf_init(&b, m, 2, data, 0);
-  matrixf_init(&x, n, 2, data, 0);
+  dtm_matf_init(&A, m, n, A_data, 1);
+  dtm_matf_init(&b, m, 2, data, 0);
+  dtm_matf_init(&x, n, 2, data, 0);
   for (j = 0; j < b.cols; j++)
     for (i = 0; i < b.rows; i++)
-      matrixf_at(&b, i, j) = (float)j + 1;
+      dtm_matf_at(&b, i, j) = (float)j + 1;
 
-  printf("A = [\n"); matrixf_print(&A, "%9.4f "); printf("];\n");
-  printf("b = [\n"); matrixf_print(&b, "%9.4f "); printf("];\n");
+  printf("A = [\n"); dtm_matf_print(&A, "%9.4f "); printf("];\n");
+  printf("b = [\n"); dtm_matf_print(&b, "%9.4f "); printf("];\n");
 #if CASE <= 2
-  matrixf_solve_triu(&A, &b, &x, 0);
+  dtm_matf_solve_triu(&A, &b, &x, 0);
 #else
-  matrixf_solve_tril(&A, &b, &x, 0);
+  dtm_matf_solve_tril(&A, &b, &x, 0);
 #endif
-  printf("x = [\n"); matrixf_print(&x, "%9.4f "); printf("];\n");
+  printf("x = [\n"); dtm_matf_print(&x, "%9.4f "); printf("];\n");
 
   return 0;
 }

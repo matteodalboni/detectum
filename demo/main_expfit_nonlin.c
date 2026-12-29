@@ -7,18 +7,18 @@
 #include <stdio.h>
 #include <math.h>
 
-#define at(A, i, j) matrixf_at(A, i, j)
+#define at(A, i, j) dtm_matf_at(A, i, j)
 
 #define m 36 // number of samples
 
 int main(void)
 {
   float c, d, p, q, dx;
-  Matrixf x = matrixf(m, 1);
-  Matrixf y = matrixf(m, 1);
-  Matrixf A = matrixf(m, 4);
-  Matrixf b = matrixf(m, 1);
-  Matrixf coeff;
+  Dtm_matf x = dtm_matf(m, 1);
+  Dtm_matf y = dtm_matf(m, 1);
+  Dtm_matf A = dtm_matf(m, 4);
+  Dtm_matf b = dtm_matf(m, 1);
+  Dtm_matf coeff;
   size_t i;
 
   // Generate synthetic data
@@ -32,7 +32,7 @@ int main(void)
   printf("];\n");
 
   // Compute the coefficients of the ODE y'' + a y' + b y = 0
-  matrixf_init(&coeff, 4, 1, b.data, 0);
+  dtm_matf_init(&coeff, 4, 1, b.data, 0);
   at(&A, 0, 0) = 0.0f;
   at(&A, 0, 1) = 0.0f;
   at(&A, 0, 2) = x.data[0];
@@ -46,15 +46,15 @@ int main(void)
     at(&A, i, 3) = 1.0f;
     at(&b, i, 0) = -at(&y, i, 0);
   }
-  matrixf_solve_qr(&A, &b, &coeff);
+  dtm_matf_solve_qr(&A, &b, &coeff);
 
   // Calculate the roots of the characteristic equation
-  matrixf_init(&A, 2, 2, A.data, 0);
+  dtm_matf_init(&A, 2, 2, A.data, 0);
   at(&A, 0, 0) = -coeff.data[0];
   at(&A, 0, 1) = -coeff.data[1];
   at(&A, 1, 0) = 1.0f;
   at(&A, 1, 1) = 0.0f;
-  matrixf_decomp_schur(&A, 0);
+  dtm_matf_decomp_schur(&A, 0);
   if (at(&A, 1, 0) != 0.0f) {
     return -1;
   }
@@ -62,14 +62,14 @@ int main(void)
   q = at(&A, 1, 1);
 
   // Obtain the linear coefficients
-  matrixf_init(&A, m, 2, A.data, 0);
-  matrixf_init(&coeff, 2, 1, b.data, 0);
+  dtm_matf_init(&A, m, 2, A.data, 0);
+  dtm_matf_init(&coeff, 2, 1, b.data, 0);
   for (i = 0; i < m; i++) {
     at(&A, i, 0) = expf(p * x.data[i]);
     at(&A, i, 1) = expf(q * x.data[i]);
     at(&b, i, 0) = at(&y, i, 0);
   }
-  matrixf_solve_qr(&A, &b, &coeff);
+  dtm_matf_solve_qr(&A, &b, &coeff);
   c = coeff.data[0];
   d = coeff.data[1];
 
