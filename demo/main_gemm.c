@@ -1,5 +1,5 @@
 #include "detectum.h"
-#include "tictoc.h"
+#include "utils/tictoc.h"
 #include <stdlib.h>
 #include <stdio.h>
 
