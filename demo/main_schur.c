@@ -5,8 +5,8 @@
 #define at(A, i, j) dtm_matf_at(A, i, j)
 
 // This function extracts the eigenvalues from the quasitriangular Schur 
-// matrix T. The real and imaginary parts are stored in lambda_re and lambda_im, 
-// respectively.
+// matrix T. Unlike dtm_matf_get_eigenvalues, this can work with general
+// 2-by-2 blocks.
 static void get_eigvals(Dtm_matf* T, float* lambda_re, float* lambda_im)
 {
   size_t i = 0;
@@ -157,7 +157,8 @@ float A_data[] = {
 // Single shift QR iteration
 int main(void)
 {
-  int i, n = (int)sqrtf(NUMEL), iter = ITER;
+  int iter = ITER;
+  size_t i, n = (size_t)sqrtf(NUMEL);
   float s = 0;
   const float eps = epsf(1);
   float A_data_copy[NUMEL] = { 0 };
@@ -209,7 +210,7 @@ int main(void)
 
   printf("\nEigenvalues\n");
   for (i = 0; i < n; i++) {
-    printf("%4d: %+.4f", i + 1, lambda[i]);
+    printf("%4zu: %+.4f", i + 1, lambda[i]);
     if (lambda[i + n]) printf("%+.4fi", lambda[i + n]);
     printf("\n");
   }
@@ -221,7 +222,8 @@ int main(void)
 // when the magnitudes of some eigenvalues are close to each other)
 int main(void)
 {
-  int i, n = (int)sqrtf(NUMEL), iter = ITER;
+  int iter = ITER;
+  size_t i, n = (size_t)sqrtf(NUMEL);
   float A_data_copy[NUMEL] = { 0 };
   float lambda[NUMEL + 1] = { 0 };
   float P_data[NUMEL] = { 0 };
@@ -267,7 +269,7 @@ int main(void)
 
   printf("\nEigenvalues\n");
   for (i = 0; i < n; i++) {
-    printf("%4d: %+.4f", i + 1, lambda[i]);
+    printf("%4zu: %+.4f", i + 1, lambda[i]);
     if (lambda[i + n]) printf("%+.4fi", lambda[i + n]);
     printf("\n");
   }
@@ -278,7 +280,8 @@ int main(void)
 // Francis double implicit shift QR iteration
 int main(void)
 {
-  int i, n = (int)sqrtf(NUMEL), iter = ITER;
+  int iter;
+  size_t i, n = (size_t)sqrtf(NUMEL);
   float A_data_copy[NUMEL] = { 0 };
   float lambda[NUMEL + 1] = { 0 };
   float U_data[NUMEL] = { 0 };
@@ -297,7 +300,7 @@ int main(void)
 
   printf("\nT = \n"); dtm_matf_print(&A, "%9.4f ");
   printf("\nU = \n"); dtm_matf_print(&U, "%9.4f ");
-  get_eigvals(&A, lambda, lambda + n);
+  dtm_matf_get_eigenvalues(&A, lambda, lambda + n);
 
   dtm_matf_multiply(&U, &A, &B, 1, 0, 0, 0);
   dtm_matf_multiply(&B, &U, &A, 1, 0, 0, 1);
@@ -307,7 +310,7 @@ int main(void)
 
   printf("\nEigenvalues\n");
   for (i = 0; i < n; i++) {
-    printf("%4d: %+.5f", i + 1, lambda[i]);
+    printf("%4zu: %+.5f", i + 1, lambda[i]);
     if (lambda[i + n]) printf("%+.5fi", lambda[i + n]);
     printf("\n");
   }

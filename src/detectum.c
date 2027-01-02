@@ -1480,6 +1480,38 @@ int dtm_matf_decomp_schur(Dtm_matf* A, Dtm_matf* U)
   return iter == max_iter ? -2 : iter;
 }
 
+void dtm_matf_get_eigenvalues(Dtm_matf* T, float* eigvals_re, float* eigvals_im)
+{
+  const size_t n = T->rows;
+  size_t i = 0;
+  float re, im;
+
+  while (i < n) {
+    if (i == n - 1 || at(T, i + 1, i) == 0) {
+      if (eigvals_re) {
+        eigvals_re[i] = at(T, i, i);
+      }
+      if (eigvals_im) {
+        eigvals_im[i] = 0;
+      }
+      i += 1;
+    }
+    else {
+      if (eigvals_re) {
+        re = at(T, i, i);
+        eigvals_re[i] = re;
+        eigvals_re[i + 1] = re;
+      }
+      if (eigvals_im) {
+        im = sqrtf(-at(T, i + 1, i) * at(T, i, i + 1));
+        eigvals_im[i] = im;
+        eigvals_im[i + 1] = -im;
+      }
+      i += 2;
+    }
+  }
+}
+
 static inline float solve_eigvec(Dtm_matf* A, Dtm_matf* b,
   float eigval_re, float eigval_im)
 {
@@ -1541,38 +1573,6 @@ static inline float solve_eigvec(Dtm_matf* A, Dtm_matf* b,
     }
   }
   return scale_out;
-}
-
-void dtm_matf_get_eigenvalues(Dtm_matf* T, float* eigvals_re, float* eigvals_im)
-{
-  const size_t n = T->rows;
-  size_t i = 0;
-  float re, im;
-
-  while (i < n) {
-    if (i == n - 1 || at(T, i + 1, i) == 0) {
-      if (eigvals_re) {
-        eigvals_re[i] = at(T, i, i);
-      }
-      if (eigvals_im) {
-        eigvals_im[i] = 0;
-      }
-      i += 1;
-    }
-    else {
-      if (eigvals_re) {
-        re = at(T, i, i);
-        eigvals_re[i] = re;
-        eigvals_re[i + 1] = re;
-      }
-      if (eigvals_im) {
-        im = sqrtf(-at(T, i + 1, i) * at(T, i, i + 1));
-        eigvals_im[i] = im;
-        eigvals_im[i + 1] = -im;
-      }
-      i += 2;
-    }
-  }
 }
 
 int dtm_matf_get_eigenvectors(Dtm_matf* T, Dtm_matf* U,
