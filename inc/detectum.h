@@ -335,6 +335,13 @@ int dtm_matf_decomp_schur_symm(Dtm_matf* A, Dtm_matf* U);
 //   for the application of ad hoc shifts. The default value is 5.
 int dtm_matf_decomp_schur(Dtm_matf* A, Dtm_matf* U);
 
+// This function computes the eigenvalues of the n-by-n quasitriangular matrix T 
+// obtained by Schur decomposition. The real and imaginary parts are stored in 
+// eigvals_re and eigvals_im, respectively. Either eigvals_re or eigvals_im can 
+// be a null pointer if the corresponding part is not requested; otherwise, it 
+// must be an array with a minimum length of n. Matrix T remains unchanged.
+void dtm_matf_get_eigenvalues(Dtm_matf* T, float* eigvals_re, float* eigvals_im);
+
 // This function computes the matrices of right (V) and left (W) eigenvectors
 // from the quasitriangular matrix T and orthogonal matrix U obtained by Schur 
 // decomposition. Matrices T and U remain unchanged. If the flag pseudo is enabled,
